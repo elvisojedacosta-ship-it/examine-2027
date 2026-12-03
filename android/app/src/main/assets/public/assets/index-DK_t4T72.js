@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-BYfKboSP.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CbEfVcSZ.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CjnbhQP6.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CjFGxwB-.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12456,6 +12456,21 @@ var CircleCheck = createLucideIcon("circle-check", [["circle", {
 }], ["path", {
 	d: "m9 12 2 2 4-4",
 	key: "dzmm74"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Clock = createLucideIcon("clock", [["path", {
+	d: "M12 6v6l4 2",
+	key: "mmk7yg"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12883,6 +12898,52 @@ var Sparkles = createLucideIcon("sparkles", [
 		cy: "20",
 		r: "2",
 		key: "6kqj1y"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Sun = createLucideIcon("sun", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "4",
+		key: "4exip2"
+	}],
+	["path", {
+		d: "M12 2v2",
+		key: "tus03m"
+	}],
+	["path", {
+		d: "M12 20v2",
+		key: "1lh1kg"
+	}],
+	["path", {
+		d: "m4.93 4.93 1.41 1.41",
+		key: "149t6j"
+	}],
+	["path", {
+		d: "m17.66 17.66 1.41 1.41",
+		key: "ptbguv"
+	}],
+	["path", {
+		d: "M2 12h2",
+		key: "1t8f8n"
+	}],
+	["path", {
+		d: "M20 12h2",
+		key: "1q8mjw"
+	}],
+	["path", {
+		d: "m6.34 17.66-1.41 1.41",
+		key: "1m8zz5"
+	}],
+	["path", {
+		d: "m19.07 4.93-1.41 1.41",
+		key: "1shlcs"
 	}]
 ]);
 /**
@@ -23287,7 +23348,7 @@ var LINE_SPACING_CLASSES$1 = {
 	comfortable: "leading-[1.75]",
 	relaxed: "leading-[1.95]"
 };
-var DailyReaderView = ({ entry, yearText, deviceDateIso, activeTodayDate, isSimulatedDate, isRead, isFavorite, note, stats, settings, canGoPrev, canGoNext, onPrevDay, onNextDay, onGoToToday, onToggleRead, onToggleFavorite, onSaveNote, onOpenWakeMode, onUpdateTypography }) => {
+var DailyReaderView = ({ entry, yearText, deviceDateIso, activeTodayDate, isSimulatedDate, isRead, isFavorite, note, stats, settings, canGoPrev, canGoNext, onPrevDay, onNextDay, onGoToToday, onToggleRead, onToggleFavorite, onSaveNote, onOpenWakeMode, onOpenScheduleModal, onUpdateTypography }) => {
 	const [noteDraft, setNoteDraft] = (0, import_react.useState)(note?.text ?? "");
 	const [noteStatus, setNoteStatus] = (0, import_react.useState)("idle");
 	const [showTypographyBar, setShowTypographyBar] = (0, import_react.useState)(false);
@@ -23417,6 +23478,21 @@ var DailyReaderView = ({ entry, yearText, deviceDateIso, activeTodayDate, isSimu
 								"aria-expanded": showTypographyBar,
 								"aria-label": "Ajustar tipografia e tema",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Type, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Leitura" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: onOpenScheduleModal,
+								className: "min-h-[40px] px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap",
+								style: {
+									borderColor: settings.reminderEnabled ? "var(--accent)" : "var(--border-hairline)",
+									backgroundColor: settings.reminderEnabled ? "var(--accent-soft)" : "var(--bg-surface)",
+									color: settings.reminderEnabled ? "var(--accent)" : "var(--ink-primary)"
+								},
+								title: "Personalizar horário da notificação diária",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "tabular-nums",
+									children: settings.reminderEnabled ? settings.reminderTime : "Horário"
+								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -24074,7 +24150,18 @@ var SavedAndNotesView = ({ entriesByDate, favoritesMap, notesMap, onSelectDate, 
 	});
 };
 // src/utils/notifications.ts
+var FOLLOWUP_REMINDER_TITLE = "Examine as Escrituras — Lembrete";
+var FOLLOWUP_REMINDER_BODY = "Você leu o texto diário de hoje?";
 var DAILY_NOTIFICATION_ID = 202701;
+var FOLLOWUP_NOTIFICATION_IDS = [
+	202702,
+	202703,
+	202704,
+	202705,
+	202706,
+	202707,
+	202708
+];
 async function getNotificationPermissionAsync() {
 	if (Capacitor.isNativePlatform()) try {
 		const status = await LocalNotifications.checkPermissions();
@@ -24103,16 +24190,17 @@ async function requestNotificationPermission() {
 	if (Notification.permission === "granted") return "granted";
 	return await Notification.requestPermission();
 }
-async function syncNativeDailySchedule(enabled, timeHHMM, entry, wakeModeOption) {
+async function syncNativeDailySchedule(enabled, timeHHMM, entry, wakeModeOption, isTodayRead = false) {
 	if (!Capacitor.isNativePlatform()) return;
 	try {
-		await LocalNotifications.cancel({ notifications: [{ id: DAILY_NOTIFICATION_ID }] });
+		await LocalNotifications.cancel({ notifications: [{ id: DAILY_NOTIFICATION_ID }, ...FOLLOWUP_NOTIFICATION_IDS.map((id) => ({ id }))] });
 		if (!enabled || !entry) return;
 		if ((await LocalNotifications.checkPermissions()).display !== "granted") return;
 		const [hour, minute] = timeHHMM.split(":").map(Number);
 		if (Number.isNaN(hour) || Number.isNaN(minute)) return;
 		const wakeMode = wakeModeOption === "notification_and_fullscreen";
-		await LocalNotifications.schedule({ notifications: [{
+		const nowMs = Date.now();
+		const notificationsToSchedule = [{
 			id: DAILY_NOTIFICATION_ID,
 			title: "Examine as Escrituras — Leitura Diária",
 			body: "Toque para ler o texto bíblico de hoje.",
@@ -24125,7 +24213,28 @@ async function syncNativeDailySchedule(enabled, timeHHMM, entry, wakeModeOption)
 				allowWhileIdle: true
 			},
 			extra: { wakeMode }
-		}] });
+		}];
+		for (let dayOffset = 0; dayOffset < FOLLOWUP_NOTIFICATION_IDS.length; dayOffset++) {
+			if (dayOffset === 0 && isTodayRead) continue;
+			const followupDate = /* @__PURE__ */ new Date();
+			followupDate.setDate(followupDate.getDate() + dayOffset);
+			followupDate.setHours(hour, minute + 60, 0, 0);
+			if (followupDate.getTime() <= nowMs + 5e3) continue;
+			notificationsToSchedule.push({
+				id: FOLLOWUP_NOTIFICATION_IDS[dayOffset],
+				title: FOLLOWUP_REMINDER_TITLE,
+				body: FOLLOWUP_REMINDER_BODY,
+				schedule: {
+					at: followupDate,
+					allowWhileIdle: true
+				},
+				extra: {
+					wakeMode,
+					isFollowup: true
+				}
+			});
+		}
+		await LocalNotifications.schedule({ notifications: notificationsToSchedule });
 	} catch {}
 }
 async function getReadyServiceWorker(timeoutMs = 1500) {
@@ -24138,10 +24247,7 @@ async function getReadyServiceWorker(timeoutMs = 1500) {
 		return null;
 	}
 }
-async function dispatchDailyNotification(entry, wakeModeOption) {
-	const wakeMode = wakeModeOption === "notification_and_fullscreen";
-	const title = `Texto Diário · ${entry.titulo_data}`;
-	const body = `${entry.texto_versiculo.length > 110 ? `${entry.texto_versiculo.slice(0, 107)}…` : entry.texto_versiculo} — ${entry.citacao_biblica}`;
+async function sendNotificationNow(title, body, date, wakeMode, tagPrefix) {
 	if (Capacitor.isNativePlatform()) try {
 		if ((await LocalNotifications.checkPermissions()).display !== "granted") return false;
 		await LocalNotifications.schedule({ notifications: [{
@@ -24150,7 +24256,7 @@ async function dispatchDailyNotification(entry, wakeModeOption) {
 			body,
 			schedule: { at: new Date(Date.now() + 800) },
 			extra: {
-				date: entry.data,
+				date,
 				wakeMode
 			}
 		}] });
@@ -24160,16 +24266,17 @@ async function dispatchDailyNotification(entry, wakeModeOption) {
 	}
 	if (typeof window === "undefined" || !("Notification" in window)) return false;
 	if (Notification.permission !== "granted") return false;
+	const tag = `${tagPrefix}-${Date.now()}`;
 	const reg = await getReadyServiceWorker(1500);
 	if (reg && typeof reg.showNotification === "function") try {
 		await reg.showNotification(title, {
 			body,
 			icon: "/pwa-192x192.png",
 			badge: "/pwa-192x192.png",
-			tag: `daily-text-reminder-${Date.now()}`,
+			tag,
 			requireInteraction: wakeMode,
 			data: {
-				date: entry.data,
+				date,
 				wakeMode
 			}
 		});
@@ -24179,13 +24286,13 @@ async function dispatchDailyNotification(entry, wakeModeOption) {
 		const notif = new Notification(title, {
 			body,
 			icon: "/pwa-192x192.png",
-			tag: `daily-text-reminder-${Date.now()}`
+			tag
 		});
 		notif.onclick = () => {
 			window.focus();
 			window.dispatchEvent(new CustomEvent("examine-open-daily", { detail: {
 				wake: wakeMode,
-				date: entry.data
+				date
 			} }));
 			notif.close();
 		};
@@ -24194,11 +24301,29 @@ async function dispatchDailyNotification(entry, wakeModeOption) {
 		return false;
 	}
 }
+async function dispatchDailyNotification(entry, wakeModeOption) {
+	const wakeMode = wakeModeOption === "notification_and_fullscreen";
+	return sendNotificationNow(`Texto Diário · ${entry.titulo_data}`, `${entry.texto_versiculo.length > 110 ? `${entry.texto_versiculo.slice(0, 107)}…` : entry.texto_versiculo} — ${entry.citacao_biblica}`, entry.data, wakeMode, "daily-text-reminder");
+}
+async function dispatchFollowupReminderNotification(entry, wakeModeOption) {
+	const wakeMode = wakeModeOption === "notification_and_fullscreen";
+	return sendNotificationNow(FOLLOWUP_REMINDER_TITLE, FOLLOWUP_REMINDER_BODY, entry?.data ?? null, wakeMode, "daily-text-followup");
+}
 function isTimeReachedToday(targetTimeHHMM) {
 	const [targetH, targetM] = targetTimeHHMM.split(":").map(Number);
 	if (Number.isNaN(targetH) || Number.isNaN(targetM)) return false;
 	const now = /* @__PURE__ */ new Date();
 	return now.getHours() * 60 + now.getMinutes() >= targetH * 60 + targetM;
+}
+function isFollowupTimeReachedToday(targetTimeHHMM, lastNotifiedAt) {
+	if (typeof lastNotifiedAt === "number" && Number.isFinite(lastNotifiedAt)) return Date.now() - lastNotifiedAt >= 36e5;
+	const [targetH, targetM] = targetTimeHHMM.split(":").map(Number);
+	if (Number.isNaN(targetH) || Number.isNaN(targetM)) return false;
+	const now = /* @__PURE__ */ new Date();
+	const currentMinutes = now.getHours() * 60 + now.getMinutes();
+	const targetMinutes = targetH * 60 + targetM;
+	if (targetMinutes + 60 >= 1440) return false;
+	return currentMinutes >= targetMinutes + 60;
 }
 // src/utils/sanitize.ts
 /**
@@ -24310,7 +24435,10 @@ function validateBackupPayload(input) {
 		autoWakeOnAppOpen: typeof rawSettings.autoWakeOnAppOpen === "boolean" ? rawSettings.autoWakeOnAppOpen : true,
 		simulatedDate: isValidDate2027(rawSettings.simulatedDate) ? rawSettings.simulatedDate : null,
 		lastNotifiedDate: isValidDate2027(rawSettings.lastNotifiedDate) ? rawSettings.lastNotifiedDate : null,
-		lastWakeShownDate: isValidDate2027(rawSettings.lastWakeShownDate) ? rawSettings.lastWakeShownDate : null
+		lastNotifiedAt: typeof rawSettings.lastNotifiedAt === "number" && Number.isFinite(rawSettings.lastNotifiedAt) ? rawSettings.lastNotifiedAt : null,
+		lastFollowupNotifiedDate: isValidDate2027(rawSettings.lastFollowupNotifiedDate) ? rawSettings.lastFollowupNotifiedDate : null,
+		lastWakeShownDate: isValidDate2027(rawSettings.lastWakeShownDate) ? rawSettings.lastWakeShownDate : null,
+		scheduleOnboardingDone: typeof rawSettings.scheduleOnboardingDone === "boolean" ? rawSettings.scheduleOnboardingDone : false
 	};
 	const readProgress = obj.readProgress.filter((r) => Boolean(r && typeof r === "object" && isValidDate2027(r.date))).map((r) => ({
 		date: r.date,
@@ -27349,7 +27477,7 @@ var SettingsView = ({ settings, deviceDateIso, activeTodayDate, onUpdateSettings
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs sm:text-sm mt-1",
 							style: { color: "var(--ink-secondary)" },
-							children: "Lembretes locais via Notification API e Service Worker, sem servidores externos."
+							children: "Lembretes locais sem servidores externos. Se o texto não for aberto e lido em 1 hora, enviamos um segundo aviso: “Você leu o texto diário de hoje?”."
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							role: "switch",
@@ -27375,7 +27503,10 @@ var SettingsView = ({ settings, deviceDateIso, activeTodayDate, onUpdateSettings
 							id: "reminder-time-input",
 							type: "time",
 							value: settings.reminderTime,
-							onChange: (e) => onUpdateSettings({ reminderTime: e.target.value || "07:00" }),
+							onChange: (e) => onUpdateSettings({
+								reminderTime: e.target.value || "07:00",
+								scheduleOnboardingDone: true
+							}),
 							className: "w-full min-h-[44px] px-3 rounded-xl border text-sm tabular-nums",
 							style: {
 								backgroundColor: "var(--bg-surface)",
@@ -27971,6 +28102,199 @@ var WakeFullscreenOverlay = ({ isOpen, entry, deviceDateIso, isRead, theme, font
 		]
 	}, "wake-fullscreen") });
 };
+// src/components/WakeScheduleModal.tsx
+var PRESET_TIMES = [
+	"06:00",
+	"06:30",
+	"07:00",
+	"07:30",
+	"08:00",
+	"20:00"
+];
+var WakeScheduleModal = ({ isOpen, initialTime, initialMode, reminderEnabled, onSave, onDismiss }) => {
+	const [time, setTime] = (0, import_react.useState)(initialTime || "07:00");
+	const [mode, setMode] = (0, import_react.useState)(initialMode);
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [permWarning, setPermWarning] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		if (isOpen) {
+			setTime(initialTime || "07:00");
+			setMode(initialMode);
+			setPermWarning(null);
+		}
+	}, [
+		isOpen,
+		initialTime,
+		initialMode
+	]);
+	if (!isOpen) return null;
+	const handleConfirm = async (e) => {
+		e.preventDefault();
+		setSaving(true);
+		setPermWarning(null);
+		try {
+			if (await requestNotificationPermission() === "denied") setPermWarning("As notificações estão bloqueadas nas configurações do navegador ou celular. Seu horário foi salvo mesmo assim.");
+			await onSave({
+				reminderTime: time || "07:00",
+				wakeModeOption: mode,
+				reminderEnabled: true
+			});
+		} finally {
+			setSaving(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[105] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "wake-schedule-modal-title",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-md rounded-2xl border p-6 shadow-xl space-y-5",
+			style: {
+				backgroundColor: "var(--bg-surface-elevated)",
+				borderColor: "var(--border-hairline)",
+				color: "var(--ink-primary)"
+			},
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider",
+							style: { color: "var(--accent)" },
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Horário de Leitura Diária" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "wake-schedule-modal-title",
+							className: "font-editorial text-xl font-semibold tracking-tight",
+							children: "Qual é a sua hora de acordar?"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onDismiss,
+						className: "min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center cursor-pointer shrink-0",
+						style: { color: "var(--ink-secondary)" },
+						"aria-label": "Fechar janela de horário",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-xs sm:text-sm leading-relaxed",
+					style: { color: "var(--ink-secondary)" },
+					children: ["Personalize o horário da sua primeira notificação. Se você não abrir para ler dentro de 1 hora, enviaremos um lembrete perguntando: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+						style: { color: "var(--ink-primary)" },
+						children: "“Você leu o texto diário de hoje?”"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: handleConfirm,
+					className: "space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium",
+								style: { color: "var(--ink-secondary)" },
+								children: "Sugestões rápidas"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-3 gap-2",
+								children: PRESET_TIMES.map((preset) => {
+									const selected = time === preset;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setTime(preset),
+										className: "min-h-[42px] rounded-xl border text-xs font-semibold tabular-nums cursor-pointer transition-colors",
+										style: {
+											backgroundColor: selected ? "var(--accent)" : "var(--bg-surface)",
+											borderColor: selected ? "var(--accent)" : "var(--border-hairline)",
+											color: selected ? "var(--accent-fg)" : "var(--ink-primary)"
+										},
+										children: preset
+									}, preset);
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							htmlFor: "home-wake-time-input",
+							className: "flex items-center gap-1.5 text-xs font-medium mb-1.5",
+							style: { color: "var(--ink-secondary)" },
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ou escolha um horário exato" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: "home-wake-time-input",
+							type: "time",
+							value: time,
+							onChange: (e) => setTime(e.target.value || "07:00"),
+							className: "w-full min-h-[46px] px-3.5 rounded-xl border text-base font-medium tabular-nums",
+							style: {
+								backgroundColor: "var(--bg-surface)",
+								borderColor: "var(--border-hairline)",
+								color: "var(--ink-primary)"
+							}
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium",
+								style: { color: "var(--ink-secondary)" },
+								children: "Ao tocar na notificação"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "grid grid-cols-1 gap-2",
+								children: [{
+									value: "notification_and_fullscreen",
+									label: "Notificação + Tela Cheia ao abrir"
+								}, {
+									value: "notification_only",
+									label: "Apenas Notificação"
+								}].map((opt) => {
+									const active = mode === opt.value;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setMode(opt.value),
+										className: "min-h-[42px] px-3 rounded-xl border text-left text-xs font-medium flex items-center justify-between cursor-pointer transition-colors",
+										style: {
+											backgroundColor: active ? "var(--accent-soft)" : "var(--bg-surface)",
+											borderColor: active ? "var(--accent)" : "var(--border-hairline)",
+											color: active ? "var(--accent)" : "var(--ink-primary)"
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: opt.label }), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0" })]
+									}, opt.value);
+								})
+							})]
+						}),
+						permWarning && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs leading-relaxed",
+							style: { color: "#b45309" },
+							children: permWarning
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col-reverse sm:flex-row gap-2 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onDismiss,
+								className: "min-h-[46px] px-4 rounded-xl border text-xs font-semibold cursor-pointer sm:w-auto",
+								style: {
+									backgroundColor: "var(--bg-surface)",
+									borderColor: "var(--border-hairline)",
+									color: "var(--ink-primary)"
+								},
+								children: reminderEnabled ? "Cancelar" : "Agora não"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								disabled: saving,
+								className: "flex-1 min-h-[46px] px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-60",
+								style: {
+									backgroundColor: "var(--accent)",
+									color: "var(--accent-fg)"
+								},
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? "Salvando…" : "Salvar horário e ativar" })]
+							})]
+						})
+					]
+				})
+			]
+		})
+	});
+};
 // src/utils/crypto.ts
 /**
 * Local-first AES-GCM 256-bit encryption using Web Crypto API.
@@ -28057,7 +28381,10 @@ var DEFAULT_USER_SETTINGS = {
 	autoWakeOnAppOpen: true,
 	simulatedDate: null,
 	lastNotifiedDate: null,
-	lastWakeShownDate: null
+	lastNotifiedAt: null,
+	lastFollowupNotifiedDate: null,
+	lastWakeShownDate: null,
+	scheduleOnboardingDone: false
 };
 var dbPromise = null;
 var cachedCryptoKey = null;
@@ -28377,6 +28704,7 @@ function App() {
 	const [selectedDate, setSelectedDate] = (0, import_react.useState)("2027-01-01");
 	const [wakeOverlayOpen, setWakeOverlayOpen] = (0, import_react.useState)(false);
 	const [wakeSimulated, setWakeSimulated] = (0, import_react.useState)(false);
+	const [scheduleModalOpen, setScheduleModalOpen] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		const root = document.documentElement;
 		root.setAttribute("data-theme", settings.theme);
@@ -28450,9 +28778,15 @@ function App() {
 	]);
 	const updateSettings = (0, import_react.useCallback)((patch) => {
 		setSettings((prev) => {
+			const resetNotifTracking = "reminderTime" in patch && patch.reminderTime !== prev.reminderTime ? {
+				lastNotifiedDate: null,
+				lastNotifiedAt: null,
+				lastFollowupNotifiedDate: null
+			} : {};
 			const next = {
 				...prev,
-				...patch
+				...patch,
+				...resetNotifTracking
 			};
 			saveUserSettings(next).catch(() => {});
 			return next;
@@ -28517,26 +28851,45 @@ function App() {
 		updateSettings
 	]);
 	(0, import_react.useEffect)(() => {
+		if (isLoading || loadError) return;
+		if (activeTab === "today" && !wakeOverlayOpen && !settings.scheduleOnboardingDone) setScheduleModalOpen(true);
+	}, [
+		isLoading,
+		loadError,
+		activeTab,
+		wakeOverlayOpen,
+		settings.scheduleOnboardingDone
+	]);
+	const isActiveTodayRead = Boolean(readMap[activeTodayDate]);
+	(0, import_react.useEffect)(() => {
 		if (!Capacitor.isNativePlatform()) return;
-		syncNativeDailySchedule(settings.reminderEnabled, settings.reminderTime, activeTodayEntry, settings.wakeModeOption).catch(() => {});
+		syncNativeDailySchedule(settings.reminderEnabled, settings.reminderTime, activeTodayEntry, settings.wakeModeOption, isActiveTodayRead).catch(() => {});
 	}, [
 		settings.reminderEnabled,
 		settings.reminderTime,
 		settings.wakeModeOption,
-		activeTodayEntry
+		activeTodayEntry,
+		isActiveTodayRead
 	]);
 	(0, import_react.useEffect)(() => {
 		if (Capacitor.isNativePlatform()) return;
 		if (!settings.reminderEnabled || !activeTodayEntry) return;
 		const checkSchedule = async () => {
-			if (settings.lastNotifiedDate === activeTodayDate || readMap[activeTodayDate]) return;
-			if (isTimeReachedToday(settings.reminderTime)) {
-				if (await dispatchDailyNotification(activeTodayEntry, settings.wakeModeOption)) updateSettings({ lastNotifiedDate: activeTodayDate });
+			if (readMap[activeTodayDate]) return;
+			if (settings.lastNotifiedDate !== activeTodayDate && isTimeReachedToday(settings.reminderTime)) {
+				if (await dispatchDailyNotification(activeTodayEntry, settings.wakeModeOption)) updateSettings({
+					lastNotifiedDate: activeTodayDate,
+					lastNotifiedAt: Date.now()
+				});
 				if (settings.wakeModeOption === "notification_and_fullscreen") {
 					setSelectedDate(activeTodayDate);
 					setWakeSimulated(false);
 					setWakeOverlayOpen(true);
 				}
+				return;
+			}
+			if (settings.lastNotifiedDate === activeTodayDate && settings.lastFollowupNotifiedDate !== activeTodayDate && isFollowupTimeReachedToday(settings.reminderTime, settings.lastNotifiedAt)) {
+				if (await dispatchFollowupReminderNotification(activeTodayEntry, settings.wakeModeOption)) updateSettings({ lastFollowupNotifiedDate: activeTodayDate });
 			}
 		};
 		checkSchedule();
@@ -28554,6 +28907,8 @@ function App() {
 		settings.reminderTime,
 		settings.wakeModeOption,
 		settings.lastNotifiedDate,
+		settings.lastNotifiedAt,
+		settings.lastFollowupNotifiedDate,
 		activeTodayDate,
 		activeTodayEntry,
 		readMap,
@@ -28739,92 +29094,115 @@ function App() {
 		})
 	});
 	const wakeEntry = wakeSimulated ? activeTodayEntry : entriesByDate[selectedDate] ?? activeTodayEntry;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AppShell, {
-		activeTab,
-		onSelectTab: setActiveTab,
-		onOpenWakeMode: handleSimulateDeviceUnlock,
-		isOnline,
-		stats,
-		yearText: meta.texto_do_ano,
-		children: [
-			activeTab === "today" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DailyReaderView, {
-				entry: selectedEntry,
-				yearText: meta.texto_do_ano,
-				deviceDateIso,
-				activeTodayDate,
-				isSimulatedDate,
-				isRead: Boolean(readMap[selectedEntry.data]),
-				isFavorite: Boolean(favoritesMap[selectedEntry.data]),
-				note: notesMap[selectedEntry.data],
-				stats,
-				settings,
-				canGoPrev: selectedIndex > 0,
-				canGoNext: selectedIndex >= 0 && selectedIndex < entries.length - 1,
-				onPrevDay: () => {
-					if (selectedIndex > 0) setSelectedDate(entries[selectedIndex - 1].data);
-				},
-				onNextDay: () => {
-					if (selectedIndex < entries.length - 1) setSelectedDate(entries[selectedIndex + 1].data);
-				},
-				onGoToToday: () => setSelectedDate(activeTodayDate),
-				onToggleRead: () => handleToggleRead(selectedEntry.data, false),
-				onToggleFavorite: () => handleToggleFavorite(selectedEntry.data),
-				onSaveNote: (text) => handleSaveNote(selectedEntry.data, text),
-				onOpenWakeMode: () => {
-					setWakeSimulated(false);
-					setWakeOverlayOpen(true);
-				},
-				onUpdateTypography: (patch) => updateSettings(patch)
-			}),
-			activeTab === "calendar" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar2027View, {
-				entries,
-				selectedDate: selectedEntry.data,
-				activeTodayDate,
-				readMap,
-				favoritesMap,
-				notesMap,
-				onSelectDate: (date) => {
-					setSelectedDate(date);
-					setActiveTab("today");
-				}
-			}),
-			activeTab === "saved" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SavedAndNotesView, {
-				entriesByDate,
-				favoritesMap,
-				notesMap,
-				onSelectDate: (date) => {
-					setSelectedDate(date);
-					setActiveTab("today");
-				},
-				onRemoveFavorite: (date) => handleToggleFavorite(date),
-				onDeleteNote: (date) => handleSaveNote(date, "")
-			}),
-			activeTab === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsView, {
-				settings,
-				deviceDateIso,
-				activeTodayDate,
-				onUpdateSettings: handleUpdateSettingsFromView,
-				onSimulateDeviceUnlock: handleSimulateDeviceUnlock,
-				onTestNotification: handleTestNotification,
-				onExportBackup: handleExportBackup,
-				onImportBackup: handleImportBackup,
-				onWipeAllData: handleWipeAllData
-			})
-		]
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WakeFullscreenOverlay, {
-		isOpen: wakeOverlayOpen,
-		entry: wakeEntry,
-		deviceDateIso,
-		isRead: Boolean(wakeEntry && readMap[wakeEntry.data]),
-		theme: settings.theme,
-		fontSize: settings.fontSize,
-		lineSpacing: settings.lineSpacing,
-		dropCap: settings.dropCap,
-		isSimulatedWake: wakeSimulated,
-		onCycleTheme: handleCycleTheme,
-		onCycleFontSize: handleCycleFontSize,
-		onCompleteAndClose: handleWakeCompleteAndClose
-	})] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AppShell, {
+			activeTab,
+			onSelectTab: setActiveTab,
+			onOpenWakeMode: handleSimulateDeviceUnlock,
+			isOnline,
+			stats,
+			yearText: meta.texto_do_ano,
+			children: [
+				activeTab === "today" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DailyReaderView, {
+					entry: selectedEntry,
+					yearText: meta.texto_do_ano,
+					deviceDateIso,
+					activeTodayDate,
+					isSimulatedDate,
+					isRead: Boolean(readMap[selectedEntry.data]),
+					isFavorite: Boolean(favoritesMap[selectedEntry.data]),
+					note: notesMap[selectedEntry.data],
+					stats,
+					settings,
+					canGoPrev: selectedIndex > 0,
+					canGoNext: selectedIndex >= 0 && selectedIndex < entries.length - 1,
+					onPrevDay: () => {
+						if (selectedIndex > 0) setSelectedDate(entries[selectedIndex - 1].data);
+					},
+					onNextDay: () => {
+						if (selectedIndex < entries.length - 1) setSelectedDate(entries[selectedIndex + 1].data);
+					},
+					onGoToToday: () => setSelectedDate(activeTodayDate),
+					onToggleRead: () => handleToggleRead(selectedEntry.data, false),
+					onToggleFavorite: () => handleToggleFavorite(selectedEntry.data),
+					onSaveNote: (text) => handleSaveNote(selectedEntry.data, text),
+					onOpenWakeMode: () => {
+						setWakeSimulated(false);
+						setWakeOverlayOpen(true);
+					},
+					onOpenScheduleModal: () => setScheduleModalOpen(true),
+					onUpdateTypography: (patch) => updateSettings(patch)
+				}),
+				activeTab === "calendar" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar2027View, {
+					entries,
+					selectedDate: selectedEntry.data,
+					activeTodayDate,
+					readMap,
+					favoritesMap,
+					notesMap,
+					onSelectDate: (date) => {
+						setSelectedDate(date);
+						setActiveTab("today");
+					}
+				}),
+				activeTab === "saved" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SavedAndNotesView, {
+					entriesByDate,
+					favoritesMap,
+					notesMap,
+					onSelectDate: (date) => {
+						setSelectedDate(date);
+						setActiveTab("today");
+					},
+					onRemoveFavorite: (date) => handleToggleFavorite(date),
+					onDeleteNote: (date) => handleSaveNote(date, "")
+				}),
+				activeTab === "settings" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsView, {
+					settings,
+					deviceDateIso,
+					activeTodayDate,
+					onUpdateSettings: handleUpdateSettingsFromView,
+					onSimulateDeviceUnlock: handleSimulateDeviceUnlock,
+					onTestNotification: handleTestNotification,
+					onExportBackup: handleExportBackup,
+					onImportBackup: handleImportBackup,
+					onWipeAllData: handleWipeAllData
+				})
+			]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WakeScheduleModal, {
+			isOpen: scheduleModalOpen,
+			initialTime: settings.reminderTime,
+			initialMode: settings.wakeModeOption,
+			reminderEnabled: settings.reminderEnabled,
+			onSave: async ({ reminderTime, wakeModeOption, reminderEnabled }) => {
+				handleUpdateSettingsFromView({
+					reminderTime,
+					wakeModeOption,
+					reminderEnabled,
+					scheduleOnboardingDone: true
+				});
+				setScheduleModalOpen(false);
+			},
+			onDismiss: () => {
+				updateSettings({ scheduleOnboardingDone: true });
+				setScheduleModalOpen(false);
+			}
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WakeFullscreenOverlay, {
+			isOpen: wakeOverlayOpen,
+			entry: wakeEntry,
+			deviceDateIso,
+			isRead: Boolean(wakeEntry && readMap[wakeEntry.data]),
+			theme: settings.theme,
+			fontSize: settings.fontSize,
+			lineSpacing: settings.lineSpacing,
+			dropCap: settings.dropCap,
+			isSimulatedWake: wakeSimulated,
+			onCycleTheme: handleCycleTheme,
+			onCycleFontSize: handleCycleFontSize,
+			onCompleteAndClose: handleWakeCompleteAndClose
+		})
+	] });
 }
 // src/main.tsx
 if ("serviceWorker" in navigator) {

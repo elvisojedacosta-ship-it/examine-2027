@@ -4,7 +4,11 @@ import type { DailyTextEntry, WakeModeOption } from '../types/dailyText';
 
 export type NotificationPermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
+export const FOLLOWUP_REMINDER_TITLE = 'Examine as Escrituras — Lembrete';
+export const FOLLOWUP_REMINDER_BODY = 'Você leu o texto diário de hoje?';
+
 const DAILY_NOTIFICATION_ID = 202701;
+const FOLLOWUP_NOTIFICATION_IDS = [202702, 202703, 202704, 202705, 202706, 202707, 202708];
 
 export async function getNotificationPermissionAsync(): Promise<NotificationPermissionState> {
   if (Capacitor.isNativePlatform()) {
@@ -51,13 +55,17 @@ export async function syncNativeDailySchedule(
   enabled: boolean,
   timeHHMM: string,
   entry: DailyTextEntry | null,
-  wakeModeOption: WakeModeOption
+  wakeModeOption: WakeModeOption,
+  isTodayRead = false
 ): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
 
   try {
     await LocalNotifications.cancel({
-      notifications: [{ id: DAILY_NOTIFICATION_ID }],
+      notifications: [
+        { id: DAILY_NOTIFICATION_ID },
+        ...FOLLOWUP_NOTIFICATION_IDS.map((id) => ({ id })),
+      ],
     });
 
     if (!enabled || !entry) return;
@@ -69,23 +77,59 @@ export async function syncNativeDailySchedule(
     if (Number.isNaN(hour) || Number.isNaN(minute)) return;
 
     const wakeMode = wakeModeOption === 'notification_and_fullscreen';
+    const nowMs = Date.now();
+
+    const notificationsToSchedule: Array<{
+      id: number;
+      title: string;
+      body: string;
+      schedule:
+        | { on: { hour: number; minute: number }; repeats: boolean; allowWhileIdle: boolean }
+        | { at: Date; allowWhileIdle: boolean };
+      extra: { wakeMode: boolean; isFollowup?: boolean };
+    }> = [
+      {
+        id: DAILY_NOTIFICATION_ID,
+        title: 'Examine as Escrituras — Leitura Diária',
+        body: 'Toque para ler o texto bíblico de hoje.',
+        schedule: {
+          on: { hour, minute },
+          repeats: true,
+          allowWhileIdle: true,
+        },
+        extra: {
+          wakeMode,
+        },
+      },
+    ];
+
+    // Schedule 1-hour unread follow-up reminders for the upcoming 7 days
+    for (let dayOffset = 0; dayOffset < FOLLOWUP_NOTIFICATION_IDS.length; dayOffset++) {
+      if (dayOffset === 0 && isTodayRead) continue;
+
+      const followupDate = new Date();
+      followupDate.setDate(followupDate.getDate() + dayOffset);
+      followupDate.setHours(hour, minute + 60, 0, 0);
+
+      if (followupDate.getTime() <= nowMs + 5000) continue;
+
+      notificationsToSchedule.push({
+        id: FOLLOWUP_NOTIFICATION_IDS[dayOffset],
+        title: FOLLOWUP_REMINDER_TITLE,
+        body: FOLLOWUP_REMINDER_BODY,
+        schedule: {
+          at: followupDate,
+          allowWhileIdle: true,
+        },
+        extra: {
+          wakeMode,
+          isFollowup: true,
+        },
+      });
+    }
 
     await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: DAILY_NOTIFICATION_ID,
-          title: 'Examine as Escrituras — Leitura Diária',
-          body: 'Toque para ler o texto bíblico de hoje.',
-          schedule: {
-            on: { hour, minute },
-            repeats: true,
-            allowWhileIdle: true,
-          },
-          extra: {
-            wakeMode,
-          },
-        },
-      ],
+      notifications: notificationsToSchedule,
     });
   } catch {
     // Ignore native scheduling failures gracefully
@@ -112,18 +156,13 @@ async function getReadyServiceWorker(timeoutMs = 1500): Promise<ServiceWorkerReg
   }
 }
 
-export async function dispatchDailyNotification(
-  entry: DailyTextEntry,
-  wakeModeOption: WakeModeOption
+async function sendNotificationNow(
+  title: string,
+  body: string,
+  date: string | null,
+  wakeMode: boolean,
+  tagPrefix: string
 ): Promise<boolean> {
-  const wakeMode = wakeModeOption === 'notification_and_fullscreen';
-  const title = `Texto Diário · ${entry.titulo_data}`;
-  const snippet =
-    entry.texto_versiculo.length > 110
-      ? `${entry.texto_versiculo.slice(0, 107)}…`
-      : entry.texto_versiculo;
-  const body = `${snippet} — ${entry.citacao_biblica}`;
-
   if (Capacitor.isNativePlatform()) {
     try {
       const perm = await LocalNotifications.checkPermissions();
@@ -136,7 +175,7 @@ export async function dispatchDailyNotification(
             title,
             body,
             schedule: { at: new Date(Date.now() + 800) },
-            extra: { date: entry.data, wakeMode },
+            extra: { date, wakeMode },
           },
         ],
       });
@@ -153,6 +192,7 @@ export async function dispatchDailyNotification(
     return false;
   }
 
+  const tag = `${tagPrefix}-${Date.now()}`;
   const reg = await getReadyServiceWorker(1500);
   if (reg && typeof reg.showNotification === 'function') {
     try {
@@ -160,9 +200,9 @@ export async function dispatchDailyNotification(
         body,
         icon: '/pwa-192x192.png',
         badge: '/pwa-192x192.png',
-        tag: `daily-text-reminder-${Date.now()}`,
+        tag,
         requireInteraction: wakeMode,
-        data: { date: entry.data, wakeMode },
+        data: { date, wakeMode },
       });
       return true;
     } catch {
@@ -174,13 +214,13 @@ export async function dispatchDailyNotification(
     const notif = new Notification(title, {
       body,
       icon: '/pwa-192x192.png',
-      tag: `daily-text-reminder-${Date.now()}`,
+      tag,
     });
     notif.onclick = () => {
       window.focus();
       window.dispatchEvent(
         new CustomEvent('examine-open-daily', {
-          detail: { wake: wakeMode, date: entry.data },
+          detail: { wake: wakeMode, date },
         })
       );
       notif.close();
@@ -191,6 +231,35 @@ export async function dispatchDailyNotification(
   }
 }
 
+export async function dispatchDailyNotification(
+  entry: DailyTextEntry,
+  wakeModeOption: WakeModeOption
+): Promise<boolean> {
+  const wakeMode = wakeModeOption === 'notification_and_fullscreen';
+  const title = `Texto Diário · ${entry.titulo_data}`;
+  const snippet =
+    entry.texto_versiculo.length > 110
+      ? `${entry.texto_versiculo.slice(0, 107)}…`
+      : entry.texto_versiculo;
+  const body = `${snippet} — ${entry.citacao_biblica}`;
+
+  return sendNotificationNow(title, body, entry.data, wakeMode, 'daily-text-reminder');
+}
+
+export async function dispatchFollowupReminderNotification(
+  entry: DailyTextEntry | null,
+  wakeModeOption: WakeModeOption
+): Promise<boolean> {
+  const wakeMode = wakeModeOption === 'notification_and_fullscreen';
+  return sendNotificationNow(
+    FOLLOWUP_REMINDER_TITLE,
+    FOLLOWUP_REMINDER_BODY,
+    entry?.data ?? null,
+    wakeMode,
+    'daily-text-followup'
+  );
+}
+
 export function isTimeReachedToday(targetTimeHHMM: string): boolean {
   const [targetH, targetM] = targetTimeHHMM.split(':').map(Number);
   if (Number.isNaN(targetH) || Number.isNaN(targetM)) return false;
@@ -198,4 +267,20 @@ export function isTimeReachedToday(targetTimeHHMM: string): boolean {
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   const targetMinutes = targetH * 60 + targetM;
   return currentMinutes >= targetMinutes;
+}
+
+export function isFollowupTimeReachedToday(
+  targetTimeHHMM: string,
+  lastNotifiedAt: number | null
+): boolean {
+  if (typeof lastNotifiedAt === 'number' && Number.isFinite(lastNotifiedAt)) {
+    return Date.now() - lastNotifiedAt >= 60 * 60 * 1000;
+  }
+  const [targetH, targetM] = targetTimeHHMM.split(':').map(Number);
+  if (Number.isNaN(targetH) || Number.isNaN(targetM)) return false;
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const targetMinutes = targetH * 60 + targetM;
+  if (targetMinutes + 60 >= 1440) return false;
+  return currentMinutes >= targetMinutes + 60;
 }

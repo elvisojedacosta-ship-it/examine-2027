@@ -184,9 +184,20 @@ export function validateBackupPayload(input: unknown): LocalBackupPayload | null
     lastNotifiedDate: isValidDate2027(rawSettings.lastNotifiedDate)
       ? rawSettings.lastNotifiedDate
       : null,
+    lastNotifiedAt:
+      typeof rawSettings.lastNotifiedAt === 'number' && Number.isFinite(rawSettings.lastNotifiedAt)
+        ? rawSettings.lastNotifiedAt
+        : null,
+    lastFollowupNotifiedDate: isValidDate2027(rawSettings.lastFollowupNotifiedDate)
+      ? rawSettings.lastFollowupNotifiedDate
+      : null,
     lastWakeShownDate: isValidDate2027(rawSettings.lastWakeShownDate)
       ? rawSettings.lastWakeShownDate
       : null,
+    scheduleOnboardingDone:
+      typeof rawSettings.scheduleOnboardingDone === 'boolean'
+        ? rawSettings.scheduleOnboardingDone
+        : false,
   };
 
   const readProgress = obj.readProgress

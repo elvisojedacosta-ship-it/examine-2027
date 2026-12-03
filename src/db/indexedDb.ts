@@ -43,7 +43,10 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   autoWakeOnAppOpen: true,
   simulatedDate: null,
   lastNotifiedDate: null,
+  lastNotifiedAt: null,
+  lastFollowupNotifiedDate: null,
   lastWakeShownDate: null,
+  scheduleOnboardingDone: false,
 };
 
 let dbPromise: Promise<IDBDatabase> | null = null;

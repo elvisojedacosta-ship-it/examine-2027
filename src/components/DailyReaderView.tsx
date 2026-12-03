@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Bell,
   Bookmark,
   CalendarHeart,
   Check,
@@ -47,6 +48,7 @@ interface DailyReaderViewProps {
   onToggleFavorite: () => void;
   onSaveNote: (text: string) => Promise<void>;
   onOpenWakeMode: () => void;
+  onOpenScheduleModal: () => void;
   onUpdateTypography: (patch: Partial<Pick<UserSettings, 'theme' | 'fontSize' | 'lineSpacing' | 'dropCap'>>) => void;
 }
 
@@ -90,6 +92,7 @@ export const DailyReaderView: React.FC<DailyReaderViewProps> = ({
   onToggleFavorite,
   onSaveNote,
   onOpenWakeMode,
+  onOpenScheduleModal,
   onUpdateTypography,
 }) => {
   const [noteDraft, setNoteDraft] = useState(note?.text ?? '');
@@ -214,6 +217,23 @@ export const DailyReaderView: React.FC<DailyReaderViewProps> = ({
             >
               <Type className="w-3.5 h-3.5" />
               <span>Leitura</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenScheduleModal}
+              className="min-h-[40px] px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              style={{
+                borderColor: settings.reminderEnabled ? 'var(--accent)' : 'var(--border-hairline)',
+                backgroundColor: settings.reminderEnabled ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                color: settings.reminderEnabled ? 'var(--accent)' : 'var(--ink-primary)',
+              }}
+              title="Personalizar horário da notificação diária"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span className="tabular-nums">
+                {settings.reminderEnabled ? settings.reminderTime : 'Horário'}
+              </span>
             </button>
 
             <button

@@ -8,6 +8,7 @@ import { DailyReaderView } from './components/DailyReaderView';
 import { SavedAndNotesView } from './components/SavedAndNotesView';
 import { SettingsView } from './components/SettingsView';
 import { WakeFullscreenOverlay } from './components/WakeFullscreenOverlay';
+import { WakeScheduleModal } from './components/WakeScheduleModal';
 import {
   DEFAULT_USER_SETTINGS,
   exportLocalBackup,
@@ -37,6 +38,8 @@ import type {
 } from './types/dailyText';
 import {
   dispatchDailyNotification,
+  dispatchFollowupReminderNotification,
+  isFollowupTimeReachedToday,
   isTimeReachedToday,
   syncNativeDailySchedule,
 } from './utils/notifications';
@@ -70,6 +73,7 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState<string>('2027-01-01');
   const [wakeOverlayOpen, setWakeOverlayOpen] = useState(false);
   const [wakeSimulated, setWakeSimulated] = useState(false);
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
   // Sync theme attributes to documentElement
   useEffect(() => {
@@ -182,7 +186,15 @@ export default function App() {
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
     setSettings((prev) => {
-      const next: UserSettings = { ...prev, ...patch };
+      const resetNotifTracking =
+        'reminderTime' in patch && patch.reminderTime !== prev.reminderTime
+          ? {
+              lastNotifiedDate: null,
+              lastNotifiedAt: null,
+              lastFollowupNotifiedDate: null,
+            }
+          : {};
+      const next: UserSettings = { ...prev, ...patch, ...resetNotifTracking };
       saveUserSettings(next).catch(() => {});
       return next;
     });
@@ -283,47 +295,79 @@ export default function App() {
     updateSettings,
   ]);
 
-  // Sync native OS repeating alarm when schedule settings change
+  // Show first-time home page pop-up to personalize wake-up notification schedule
+  useEffect(() => {
+    if (isLoading || loadError) return;
+    if (activeTab === 'today' && !wakeOverlayOpen && !settings.scheduleOnboardingDone) {
+      setScheduleModalOpen(true);
+    }
+  }, [isLoading, loadError, activeTab, wakeOverlayOpen, settings.scheduleOnboardingDone]);
+
+  const isActiveTodayRead = Boolean(readMap[activeTodayDate]);
+
+  // Sync native OS repeating alarm + 1-hour unread follow-up when schedule or read status changes
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     syncNativeDailySchedule(
       settings.reminderEnabled,
       settings.reminderTime,
       activeTodayEntry,
-      settings.wakeModeOption
+      settings.wakeModeOption,
+      isActiveTodayRead
     ).catch(() => {});
   }, [
     settings.reminderEnabled,
     settings.reminderTime,
     settings.wakeModeOption,
     activeTodayEntry,
+    isActiveTodayRead,
   ]);
 
-  // Scheduled Daily Reminder Scheduler (Web foreground + PWA)
+  // Scheduled Daily Reminder + 1-Hour Follow-up Scheduler (Web foreground + PWA)
   useEffect(() => {
     if (Capacitor.isNativePlatform()) return;
     if (!settings.reminderEnabled || !activeTodayEntry) return;
 
     const checkSchedule = async () => {
-      if (
-        settings.lastNotifiedDate === activeTodayDate ||
-        readMap[activeTodayDate]
-      ) {
+      if (readMap[activeTodayDate]) {
         return;
       }
 
-      if (isTimeReachedToday(settings.reminderTime)) {
+      // 1. Primary notification at scheduled wake-up time
+      if (
+        settings.lastNotifiedDate !== activeTodayDate &&
+        isTimeReachedToday(settings.reminderTime)
+      ) {
         const sent = await dispatchDailyNotification(
           activeTodayEntry,
           settings.wakeModeOption
         );
         if (sent) {
-          updateSettings({ lastNotifiedDate: activeTodayDate });
+          updateSettings({
+            lastNotifiedDate: activeTodayDate,
+            lastNotifiedAt: Date.now(),
+          });
         }
         if (settings.wakeModeOption === 'notification_and_fullscreen') {
           setSelectedDate(activeTodayDate);
           setWakeSimulated(false);
           setWakeOverlayOpen(true);
+        }
+        return;
+      }
+
+      // 2. Follow-up reminder 1 hour later if today's text still hasn't been read
+      if (
+        settings.lastNotifiedDate === activeTodayDate &&
+        settings.lastFollowupNotifiedDate !== activeTodayDate &&
+        isFollowupTimeReachedToday(settings.reminderTime, settings.lastNotifiedAt)
+      ) {
+        const sentFollowup = await dispatchFollowupReminderNotification(
+          activeTodayEntry,
+          settings.wakeModeOption
+        );
+        if (sentFollowup) {
+          updateSettings({ lastFollowupNotifiedDate: activeTodayDate });
         }
       }
     };
@@ -346,6 +390,8 @@ export default function App() {
     settings.reminderTime,
     settings.wakeModeOption,
     settings.lastNotifiedDate,
+    settings.lastNotifiedAt,
+    settings.lastFollowupNotifiedDate,
     activeTodayDate,
     activeTodayEntry,
     readMap,
@@ -579,6 +625,7 @@ export default function App() {
               setWakeSimulated(false);
               setWakeOverlayOpen(true);
             }}
+            onOpenScheduleModal={() => setScheduleModalOpen(true)}
             onUpdateTypography={(patch) => updateSettings(patch)}
           />
         )}
@@ -626,6 +673,27 @@ export default function App() {
           />
         )}
       </AppShell>
+
+      {/* Home Page Wake-Up Schedule Customization Pop-up */}
+      <WakeScheduleModal
+        isOpen={scheduleModalOpen}
+        initialTime={settings.reminderTime}
+        initialMode={settings.wakeModeOption}
+        reminderEnabled={settings.reminderEnabled}
+        onSave={async ({ reminderTime, wakeModeOption, reminderEnabled }) => {
+          handleUpdateSettingsFromView({
+            reminderTime,
+            wakeModeOption,
+            reminderEnabled,
+            scheduleOnboardingDone: true,
+          });
+          setScheduleModalOpen(false);
+        }}
+        onDismiss={() => {
+          updateSettings({ scheduleOnboardingDone: true });
+          setScheduleModalOpen(false);
+        }}
+      />
 
       {/* Fullscreen Mandatory Wake / Post-Unlock Overlay */}
       <WakeFullscreenOverlay

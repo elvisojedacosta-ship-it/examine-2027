@@ -220,7 +220,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <span>Agendamento e Notificações</span>
             </h2>
             <p className="text-xs sm:text-sm mt-1" style={{ color: 'var(--ink-secondary)' }}>
-              Lembretes locais via Notification API e Service Worker, sem servidores externos.
+              Lembretes locais sem servidores externos. Se o texto não for aberto e lido em 1 hora, enviamos um segundo aviso: “Você leu o texto diário de hoje?”.
             </p>
           </div>
 
@@ -253,7 +253,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               id="reminder-time-input"
               type="time"
               value={settings.reminderTime}
-              onChange={(e) => onUpdateSettings({ reminderTime: e.target.value || '07:00' })}
+              onChange={(e) =>
+                onUpdateSettings({
+                  reminderTime: e.target.value || '07:00',
+                  scheduleOnboardingDone: true,
+                })
+              }
               className="w-full min-h-[44px] px-3 rounded-xl border text-sm tabular-nums"
               style={{
                 backgroundColor: 'var(--bg-surface)',

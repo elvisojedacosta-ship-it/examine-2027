@@ -59,7 +59,10 @@ export interface UserSettings {
   autoWakeOnAppOpen: boolean;
   simulatedDate: string | null; // YYYY-MM-DD in 2027 or null for local device date
   lastNotifiedDate: string | null;
+  lastNotifiedAt: number | null;
+  lastFollowupNotifiedDate: string | null;
   lastWakeShownDate: string | null;
+  scheduleOnboardingDone: boolean;
 }
 
 export interface ReadProgressRecord {

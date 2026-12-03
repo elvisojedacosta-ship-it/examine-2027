@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Download,
-  ExternalLink,
   Globe,
   MessageCircle,
   QrCode,
@@ -15,7 +14,7 @@ import QRCode from 'qrcode';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
   APP_PUBLIC_NAME,
-  getPWABuilderUrl,
+  DIRECT_APK_DOWNLOAD_URL,
   getWhatsAppShareHref,
   loadSavedPublicUrl,
   resolveShareState,
@@ -156,7 +155,6 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
     );
   };
 
-  const pwaBuilderHref = shareState.isReady ? getPWABuilderUrl(activeUrl) : '';
   const whatsAppHref = shareState.isReady ? getWhatsAppShareHref(activeUrl) : '';
 
   return (
@@ -359,47 +357,27 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
         >
           <div className="space-y-1.5">
             <h3 className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-              Gerar Arquivo .APK (Android)
+              Baixar Aplicativo Android (.APK)
             </h3>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              O projeto nativo Capacitor (<code>/android</code>) com o nome <strong>Examine 2027</strong> e o workflow automático <code>build-mobile.yml</code> geram o arquivo <code>app-debug.apk</code> pronto para enviar pelo WhatsApp. Se publicar o site acima, também pode gerar via PWABuilder em 1 clique.
+              Clique no botão abaixo para baixar o arquivo <strong>examine-2027.apk</strong> diretamente para instalar ou enviar pelo WhatsApp.
             </p>
           </div>
 
-          {shareState.isReady ? (
-            <a
-              href={pwaBuilderHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
-              style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                borderColor: 'var(--border-hairline)',
-                color: 'var(--accent)',
-              }}
-            >
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              <span>Empacotar .APK via PWABuilder</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() =>
-                onNotify(
-                  'Salve acima seu link público (ou rode ./gradlew assembleDebug / GitHub Actions em build-mobile.yml) para gerar o .APK.'
-                )
-              }
-              className="min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              style={{
-                backgroundColor: 'var(--bg-surface-elevated)',
-                borderColor: 'var(--border-hairline)',
-                color: 'var(--ink-primary)',
-              }}
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Como Gerar o .APK</span>
-            </button>
-          )}
+          <a
+            href={DIRECT_APK_DOWNLOAD_URL}
+            download="examine-2027.apk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-fg)',
+            }}
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Baixar APK Direto (Android)</span>
+          </a>
         </div>
 
         <div
@@ -411,10 +389,10 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
         >
           <div className="space-y-1.5">
             <h3 className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-              Versão iPhone / iPad (iOS)
+              Instalar no iPhone / iPad (iOS)
             </h3>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              No Safari, use <strong>Compartilhar → Adicionar à Tela de Início</strong> para instalar com o nome e ícone do Examine 2027 sem precisar de App Store. Para TestFlight/App Store, o projeto <code>/ios</code> e o job macOS em <code>build-mobile.yml</code> já geram o pacote <code>.ipa</code>.
+              No iPhone, abra o link no <strong>Safari</strong>, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong> para abrir em tela cheia e funcionar 100% offline.
             </p>
           </div>
 
@@ -422,7 +400,7 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
             type="button"
             onClick={() =>
               onNotify(
-                'No iPhone/iPad: abra seu link público no Safari → toque em Compartilhar → "Adicionar à Tela de Início". Para Xcode, use npm run cap:ios.'
+                'No iPhone/iPad: abra o link no Safari → toque em Compartilhar → "Adicionar à Tela de Início".'
               )
             }
             className="min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
@@ -433,7 +411,7 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
             }}
           >
             <Smartphone className="w-3.5 h-3.5 shrink-0" />
-            <span>Ver Guia Rápido iOS</span>
+            <span>Ver Passo a Passo iOS</span>
           </button>
         </div>
       </div>

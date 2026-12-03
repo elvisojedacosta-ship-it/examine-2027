@@ -2,6 +2,10 @@ import { Capacitor } from '@capacitor/core';
 
 export const APP_PUBLIC_NAME = 'Examine as Escrituras — 2027';
 export const APP_PUBLIC_SLUG = 'examine-2027';
+export const DIRECT_APK_DOWNLOAD_URL =
+  'https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk';
+export const DIRECT_IOS_DOWNLOAD_URL =
+  'https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/Examine2027-iOS-unsigned.ipa';
 const STORAGE_KEY = 'examine2027_public_url';
 
 export interface ResolvedShareState {

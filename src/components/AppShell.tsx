@@ -161,28 +161,60 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Non-Sticky Compact Brand Header */}
+        {/* Mobile Sticky Compact Header + Top Tab Bar (avoids bottom-right host overlays) */}
         <header
-          className="md:hidden pt-safe border-b px-4 py-3 flex items-center justify-between gap-4"
+          className="md:hidden sticky top-0 z-40 pt-safe border-b"
           style={{
             borderColor: 'var(--border-hairline)',
-            backgroundColor: 'var(--bg-canvas)',
+            backgroundColor: 'var(--bg-nav)',
+            backdropFilter: 'blur(14px)',
           }}
         >
-          <span
-            className="font-editorial text-lg font-semibold tracking-tight whitespace-nowrap shrink-0"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            Examine 2027
-          </span>
+          <div className="px-4 py-2.5 flex items-center justify-between gap-4">
+            <span
+              className="font-editorial text-lg font-semibold tracking-tight whitespace-nowrap shrink-0"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Examine 2027
+            </span>
 
-          <span
-            className="text-xs truncate"
-            style={{ color: 'var(--ink-secondary)' }}
-            title={`${yearText.texto} — ${yearText.citacao}`}
+            <span
+              className="text-xs truncate"
+              style={{ color: 'var(--ink-secondary)' }}
+              title={`${yearText.texto} — ${yearText.citacao}`}
+            >
+              {yearText.citacao}
+            </span>
+          </div>
+
+          <nav
+            aria-label="Navegação principal móvel"
+            className="grid grid-cols-4 border-t"
+            style={{ borderColor: 'var(--border-hairline)' }}
           >
-            {yearText.citacao}
-          </span>
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  className="min-h-[48px] py-1.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors border-b-2"
+                  style={{
+                    color: active ? 'var(--accent)' : 'var(--ink-secondary)',
+                    borderBottomColor: active ? 'var(--accent)' : 'transparent',
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
+                    {item.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </header>
 
         {/* Subtle Offline Notice on Mobile */}
@@ -202,41 +234,6 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         <main className="flex-1">{children}</main>
       </div>
-
-      {/* Mobile Fixed Bottom Tab Bar (< 10% viewport height, thumb-zone) */}
-      <nav
-        aria-label="Navegação inferior"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t pb-safe"
-        style={{
-          backgroundColor: 'var(--bg-nav)',
-          borderColor: 'var(--border-hairline)',
-          backdropFilter: 'blur(14px)',
-        }}
-      >
-        <div className="grid grid-cols-4 h-16 items-center">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectTab(item.id)}
-                className="min-h-[48px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors"
-                style={{
-                  color: active ? 'var(--accent)' : 'var(--ink-secondary)',
-                }}
-                aria-current={active ? 'page' : undefined}
-              >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
-                  {item.shortLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 };

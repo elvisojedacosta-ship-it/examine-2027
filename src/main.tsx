@@ -3,7 +3,18 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-// Register PWA Service Worker for full offline caching & notification handling
+// Register PWA Service Worker and automatically reload once when a newer version takes over
+if ('serviceWorker' in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) {
+      reloaded = true;
+      window.location.reload();
+    }
+  });
+}
+
 registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(<App />);

@@ -5,27 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-jobs:
-  build-web-pwa:
-    name: Build Web PWA (Examine 2027)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install dependencies
-        run: npm install
-      - name: Build production PWA bundle
-        run: npm run build
-      - name: Upload Web PWA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: examine-2027-web-pwa
-          path: dist
+permissions:
+  contents: write
 
+jobs:
   build-android-apk:
-    name: Build Android (.apk)
+    name: Build & Publish Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,31 +21,44 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Install dependencies
         run: npm install
       - name: Build web bundle & sync Capacitor Android
         run: |
           npm run build
           npx cap sync android
-      - name: Build Debug APK (direto para instalar no Android)
+      - name: Build Android APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Build Release APK (unsigned)
-        working-directory: android
-        run: ./gradlew assembleRelease
-      - name: Upload Android APK artifacts
+      - name: Prepare direct APK file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk examine-2027.apk
+      - name: Publish direct APK download on GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view examine-2027-latest >/dev/null 2>&1; then
+            gh release upload examine-2027-latest examine-2027.apk --clobber
+          else
+            gh release create examine-2027-latest examine-2027.apk \
+              --title "Examine as Escrituras — 2027" \
+              --notes "Download direto do aplicativo Android (.apk) e pacote iOS." \
+              --latest
+          fi
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: examine-2027-android-apk
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: examine-2027.apk
 
   build-ios-archive:
-    name: Build iOS (.app / Xcode Archive)
+    name: Build & Publish iOS Package
     runs-on: macos-latest
+    needs: build-android-apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,11 +85,13 @@ jobs:
             CODE_SIGN_IDENTITY=""
           mkdir -p build/Payload
           cp -R build/Examine2027.xcarchive/Products/Applications/App.app build/Payload/
-          cd build && zip -r Examine2027-unsigned.ipa Payload
-      - name: Upload iOS Archive & IPA
+          cd build && zip -r ../../../Examine2027-iOS-unsigned.ipa Payload
+      - name: Attach iOS package to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload examine-2027-latest Examine2027-iOS-unsigned.ipa --clobber || true
+      - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: examine-2027-ios-package
-          path: |
-            ios/App/build/Examine2027-unsigned.ipa
-            ios/App/build/Examine2027.xcarchive
+          path: Examine2027-iOS-unsigned.ipa

@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CUXCtUJ4.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B19na2Hl.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CeO9X8ZO.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DBAKb1Og.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12493,26 +12493,6 @@ var Download = createLucideIcon("download", [
 	["path", {
 		d: "m7 10 5 5 5-5",
 		key: "brsn70"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var ExternalLink = createLucideIcon("external-link", [
-	["path", {
-		d: "M15 3h6v6",
-		key: "1q9fwt"
-	}],
-	["path", {
-		d: "M10 14 21 3",
-		key: "gplh6r"
-	}],
-	["path", {
-		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
-		key: "a6xqqp"
 	}]
 ]);
 /**
@@ -13261,140 +13241,141 @@ var NAV_ITEMS = [
 var AppShell = ({ activeTab, onSelectTab, onOpenWakeMode, isOnline, stats, yearText, children }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-dvh flex flex-col md:flex-row",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-				className: "hidden md:flex md:flex-col md:w-20 lg:w-64 shrink-0 border-r sticky top-0 h-dvh justify-between py-6 px-3 lg:px-5",
-				style: {
-					backgroundColor: "var(--bg-surface)",
-					borderColor: "var(--border-hairline)"
-				},
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-6",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "hidden lg:block font-editorial text-lg font-semibold tracking-tight whitespace-nowrap",
-								style: { color: "var(--ink-primary)" },
-								children: "Examine 2027"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "lg:hidden block text-center font-editorial text-base font-semibold",
-								style: { color: "var(--ink-primary)" },
-								"aria-label": "Examine 2027",
-								children: "E27"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-							"aria-label": "Navegação principal",
-							className: "space-y-1.5",
-							children: NAV_ITEMS.map((item) => {
-								const Icon = item.icon;
-								const active = activeTab === item.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onSelectTab(item.id),
-									className: "w-full min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap",
-									style: {
-										backgroundColor: active ? "var(--bg-surface-elevated)" : "transparent",
-										color: active ? "var(--accent)" : "var(--ink-secondary)",
-										border: active ? "1px solid var(--border-hairline)" : "1px solid transparent"
-									},
-									"aria-current": active ? "page" : void 0,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden lg:inline truncate",
-										children: item.label
-									})]
-								}, item.id);
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "hidden lg:block rounded-xl border p-3.5",
-							style: {
-								backgroundColor: "var(--bg-surface-elevated)",
-								borderColor: "var(--border-hairline)"
-							},
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-xs mb-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										style: { color: "var(--ink-secondary)" },
-										children: "Progresso 2027"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-semibold tabular-nums",
-										style: { color: "var(--ink-primary)" },
-										children: [stats.percentComplete, "%"]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "h-1.5 rounded-full overflow-hidden mb-2",
-									style: { backgroundColor: "var(--bg-surface)" },
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "h-full rounded-full",
-										style: {
-											width: `${Math.min(100, stats.percentComplete)}%`,
-											backgroundColor: "var(--accent)"
-										}
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-[11px] tabular-nums",
-									style: { color: "var(--ink-muted)" },
-									children: [
-										stats.readCount,
-										" de ",
-										stats.totalDays,
-										" dias lidos"
-									]
-								})
-							]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-2.5",
-					children: [
-						!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "hidden lg:flex items-center gap-2 rounded-xl border px-3 py-2 text-xs",
-							style: {
-								borderColor: "var(--border-hairline)",
-								backgroundColor: "var(--bg-surface-elevated)",
-								color: "var(--ink-secondary)"
-							},
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Modo offline ativo" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: onOpenWakeMode,
-							className: "w-full min-h-[44px] px-3 rounded-xl border text-xs font-semibold flex items-center justify-center lg:justify-start gap-2.5 cursor-pointer transition-colors",
-							style: {
-								borderColor: "var(--border-hairline)",
-								backgroundColor: "var(--bg-surface-elevated)",
-								color: "var(--ink-primary)"
-							},
-							title: "Simular Tela Cheia (Modo Despertar)",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, {
-								className: "w-4 h-4 shrink-0",
-								style: { color: "var(--accent)" }
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "hidden lg:inline truncate",
-								children: "Modo Despertar"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "hidden lg:block",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
-						})
-					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex-1 min-w-0 flex flex-col",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+			className: "hidden md:flex md:flex-col md:w-20 lg:w-64 shrink-0 border-r sticky top-0 h-dvh justify-between py-6 px-3 lg:px-5",
+			style: {
+				backgroundColor: "var(--bg-surface)",
+				borderColor: "var(--border-hairline)"
+			},
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-6",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-						className: "md:hidden pt-safe border-b px-4 py-3 flex items-center justify-between gap-4",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden lg:block font-editorial text-lg font-semibold tracking-tight whitespace-nowrap",
+							style: { color: "var(--ink-primary)" },
+							children: "Examine 2027"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "lg:hidden block text-center font-editorial text-base font-semibold",
+							style: { color: "var(--ink-primary)" },
+							"aria-label": "Examine 2027",
+							children: "E27"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+						"aria-label": "Navegação principal",
+						className: "space-y-1.5",
+						children: NAV_ITEMS.map((item) => {
+							const Icon = item.icon;
+							const active = activeTab === item.id;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onSelectTab(item.id),
+								className: "w-full min-h-[44px] px-3 rounded-xl flex items-center justify-center lg:justify-start gap-3 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap",
+								style: {
+									backgroundColor: active ? "var(--bg-surface-elevated)" : "transparent",
+									color: active ? "var(--accent)" : "var(--ink-secondary)",
+									border: active ? "1px solid var(--border-hairline)" : "1px solid transparent"
+								},
+								"aria-current": active ? "page" : void 0,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden lg:inline truncate",
+									children: item.label
+								})]
+							}, item.id);
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "hidden lg:block rounded-xl border p-3.5",
+						style: {
+							backgroundColor: "var(--bg-surface-elevated)",
+							borderColor: "var(--border-hairline)"
+						},
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between text-xs mb-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									style: { color: "var(--ink-secondary)" },
+									children: "Progresso 2027"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-semibold tabular-nums",
+									style: { color: "var(--ink-primary)" },
+									children: [stats.percentComplete, "%"]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-1.5 rounded-full overflow-hidden mb-2",
+								style: { backgroundColor: "var(--bg-surface)" },
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "h-full rounded-full",
+									style: {
+										width: `${Math.min(100, stats.percentComplete)}%`,
+										backgroundColor: "var(--accent)"
+									}
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] tabular-nums",
+								style: { color: "var(--ink-muted)" },
+								children: [
+									stats.readCount,
+									" de ",
+									stats.totalDays,
+									" dias lidos"
+								]
+							})
+						]
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2.5",
+				children: [
+					!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "hidden lg:flex items-center gap-2 rounded-xl border px-3 py-2 text-xs",
 						style: {
 							borderColor: "var(--border-hairline)",
-							backgroundColor: "var(--bg-canvas)"
+							backgroundColor: "var(--bg-surface-elevated)",
+							color: "var(--ink-secondary)"
 						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Modo offline ativo" })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onOpenWakeMode,
+						className: "w-full min-h-[44px] px-3 rounded-xl border text-xs font-semibold flex items-center justify-center lg:justify-start gap-2.5 cursor-pointer transition-colors",
+						style: {
+							borderColor: "var(--border-hairline)",
+							backgroundColor: "var(--bg-surface-elevated)",
+							color: "var(--ink-primary)"
+						},
+						title: "Simular Tela Cheia (Modo Despertar)",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, {
+							className: "w-4 h-4 shrink-0",
+							style: { color: "var(--accent)" }
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden lg:inline truncate",
+							children: "Modo Despertar"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "hidden lg:block",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
+					})
+				]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex-1 min-w-0 flex flex-col",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "md:hidden sticky top-0 z-40 pt-safe border-b",
+					style: {
+						borderColor: "var(--border-hairline)",
+						backgroundColor: "var(--bg-nav)",
+						backdropFilter: "blur(14px)"
+					},
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-2.5 flex items-center justify-between gap-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "font-editorial text-lg font-semibold tracking-tight whitespace-nowrap shrink-0",
 							style: { color: "var(--ink-primary)" },
@@ -13405,50 +13386,45 @@ var AppShell = ({ activeTab, onSelectTab, onOpenWakeMode, isOnline, stats, yearT
 							title: `${yearText.texto} — ${yearText.citacao}`,
 							children: yearText.citacao
 						})]
-					}),
-					!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "md:hidden px-4 py-1.5 text-xs flex items-center justify-center gap-1.5 border-b",
-						style: {
-							backgroundColor: "var(--bg-surface)",
-							borderColor: "var(--border-hairline)",
-							color: "var(--ink-secondary)"
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Modo offline — textos disponíveis localmente" })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-						className: "flex-1",
-						children
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-				"aria-label": "Navegação inferior",
-				className: "md:hidden fixed bottom-0 left-0 right-0 z-40 border-t pb-safe",
-				style: {
-					backgroundColor: "var(--bg-nav)",
-					borderColor: "var(--border-hairline)",
-					backdropFilter: "blur(14px)"
-				},
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-4 h-16 items-center",
-					children: NAV_ITEMS.map((item) => {
-						const Icon = item.icon;
-						const active = activeTab === item.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onSelectTab(item.id),
-							className: "min-h-[48px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors",
-							style: { color: active ? "var(--accent)" : "var(--ink-secondary)" },
-							"aria-current": active ? "page" : void 0,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] font-medium tracking-tight whitespace-nowrap",
-								children: item.shortLabel
-							})]
-						}, item.id);
-					})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+						"aria-label": "Navegação principal móvel",
+						className: "grid grid-cols-4 border-t",
+						style: { borderColor: "var(--border-hairline)" },
+						children: NAV_ITEMS.map((item) => {
+							const Icon = item.icon;
+							const active = activeTab === item.id;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onSelectTab(item.id),
+								className: "min-h-[48px] py-1.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors border-b-2",
+								style: {
+									color: active ? "var(--accent)" : "var(--ink-secondary)",
+									borderBottomColor: active ? "var(--accent)" : "transparent"
+								},
+								"aria-current": active ? "page" : void 0,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] font-medium tracking-tight whitespace-nowrap",
+									children: item.shortLabel
+								})]
+							}, item.id);
+						})
+					})]
+				}),
+				!isOnline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "md:hidden px-4 py-1.5 text-xs flex items-center justify-center gap-1.5 border-b",
+					style: {
+						backgroundColor: "var(--bg-surface)",
+						borderColor: "var(--border-hairline)",
+						color: "var(--ink-secondary)"
+					},
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Modo offline — textos disponíveis localmente" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "flex-1",
+					children
 				})
-			})
-		]
+			]
+		})]
 	});
 };
 // src/components/Calendar2027View.tsx
@@ -26708,6 +26684,7 @@ var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((ex
 	});
 })))(), 1);
 var APP_PUBLIC_NAME = "Examine as Escrituras — 2027";
+var DIRECT_APK_DOWNLOAD_URL = "https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk";
 var STORAGE_KEY = "examine2027_public_url";
 function normalizePublicUrl(rawInput) {
 	const trimmed = rawInput.trim();
@@ -26772,9 +26749,6 @@ function resolveShareState(savedCustomUrl) {
 		isReady: false,
 		source: "unconfigured"
 	};
-}
-function getPWABuilderUrl(targetUrl) {
-	return `https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(targetUrl)}`;
 }
 function getWhatsAppShareHref(targetUrl) {
 	const message = `${APP_PUBLIC_NAME}\nAcesse e instale no celular (leitura 100% offline):\n${targetUrl}`;
@@ -26883,7 +26857,6 @@ var ShareInstallSection = ({ onNotify }) => {
 		}
 		onNotify("No Android Chrome: toque no menu (⋮) e selecione \"Instalar aplicativo\" ou \"Adicionar à tela inicial\".");
 	};
-	const pwaBuilderHref = shareState.isReady ? getPWABuilderUrl(activeUrl) : "";
 	const whatsAppHref = shareState.isReady ? getWhatsAppShareHref(activeUrl) : "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "rounded-2xl border p-5 sm:p-6 space-y-5",
@@ -27081,43 +27054,27 @@ var ShareInstallSection = ({ onNotify }) => {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-xs sm:text-sm font-semibold",
 							style: { color: "var(--ink-primary)" },
-							children: "Gerar Arquivo .APK (Android)"
+							children: "Baixar Aplicativo Android (.APK)"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs leading-relaxed",
 							style: { color: "var(--ink-secondary)" },
 							children: [
-								"O projeto nativo Capacitor (",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "/android" }),
-								") com o nome ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Examine 2027" }),
-								" e o workflow automático ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "build-mobile.yml" }),
-								" geram o arquivo ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "app-debug.apk" }),
-								" pronto para enviar pelo WhatsApp. Se publicar o site acima, também pode gerar via PWABuilder em 1 clique."
+								"Clique no botão abaixo para baixar o arquivo ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "examine-2027.apk" }),
+								" diretamente para instalar ou enviar pelo WhatsApp."
 							]
 						})]
-					}), shareState.isReady ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-						href: pwaBuilderHref,
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						href: DIRECT_APK_DOWNLOAD_URL,
+						download: "examine-2027.apk",
 						target: "_blank",
 						rel: "noopener noreferrer",
-						className: "min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap",
+						className: "min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap",
 						style: {
-							backgroundColor: "var(--bg-surface-elevated)",
-							borderColor: "var(--border-hairline)",
-							color: "var(--accent)"
+							backgroundColor: "var(--accent)",
+							color: "var(--accent-fg)"
 						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Empacotar .APK via PWABuilder" })]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => onNotify("Salve acima seu link público (ou rode ./gradlew assembleDebug / GitHub Actions em build-mobile.yml) para gerar o .APK."),
-						className: "min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap",
-						style: {
-							backgroundColor: "var(--bg-surface-elevated)",
-							borderColor: "var(--border-hairline)",
-							color: "var(--ink-primary)"
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Como Gerar o .APK" })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Baixar APK Direto (Android)" })]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "rounded-xl border p-4 flex flex-col justify-between gap-3",
@@ -27130,32 +27087,30 @@ var ShareInstallSection = ({ onNotify }) => {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-xs sm:text-sm font-semibold",
 							style: { color: "var(--ink-primary)" },
-							children: "Versão iPhone / iPad (iOS)"
+							children: "Instalar no iPhone / iPad (iOS)"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs leading-relaxed",
 							style: { color: "var(--ink-secondary)" },
 							children: [
-								"No Safari, use ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Compartilhar → Adicionar à Tela de Início" }),
-								" para instalar com o nome e ícone do Examine 2027 sem precisar de App Store. Para TestFlight/App Store, o projeto ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "/ios" }),
-								" e o job macOS em ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "build-mobile.yml" }),
-								" já geram o pacote ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: ".ipa" }),
-								"."
+								"No iPhone, abra o link no ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Safari" }),
+								", toque em ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Compartilhar" }),
+								" e escolha ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Adicionar à Tela de Início" }),
+								" para abrir em tela cheia e funcionar 100% offline."
 							]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
-						onClick: () => onNotify("No iPhone/iPad: abra seu link público no Safari → toque em Compartilhar → \"Adicionar à Tela de Início\". Para Xcode, use npm run cap:ios."),
+						onClick: () => onNotify("No iPhone/iPad: abra o link no Safari → toque em Compartilhar → \"Adicionar à Tela de Início\"."),
 						className: "min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap",
 						style: {
 							backgroundColor: "var(--bg-surface-elevated)",
 							borderColor: "var(--border-hairline)",
 							color: "var(--ink-primary)"
 						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver Guia Rápido iOS" })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver Passo a Passo iOS" })]
 					})]
 				})]
 			})
@@ -28781,6 +28736,16 @@ function App() {
 	})] });
 }
 // src/main.tsx
+if ("serviceWorker" in navigator) {
+	const hadController = Boolean(navigator.serviceWorker.controller);
+	let reloaded = false;
+	navigator.serviceWorker.addEventListener("controllerchange", () => {
+		if (hadController && !reloaded) {
+			reloaded = true;
+			window.location.reload();
+		}
+	});
+}
 registerSW({ immediate: true });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
 export { WebPlugin as t };

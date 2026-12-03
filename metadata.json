@@ -1,0 +1,6 @@
+{
+  "name": "Examine as Escrituras — 2027",
+  "description": "Leitura diária offline-first dos textos bíblicos de 2027 com modo despertar em tela cheia, anotações criptografadas e acompanhamento anual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

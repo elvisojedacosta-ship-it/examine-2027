@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#1E3A5F" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#E5DFD3" stroke-opacity="0.22" stroke-width="3" />
+  <!-- Open editorial book -->
+  <path d="M116 154 C116 142, 126 134, 138 136 L246 156 L246 364 L138 344 C126 342, 116 332, 116 320 Z" fill="#FBF9F5" />
+  <path d="M396 154 C396 142, 386 134, 374 136 L266 156 L266 364 L374 344 C386 342, 396 332, 396 320 Z" fill="#EFEAE0" />
+  <!-- Spine shadow -->
+  <rect x="246" y="156" width="20" height="208" fill="#D5CCB8" />
+  <!-- Subtle typographic lines on left page -->
+  <line x1="146" y1="186" x2="224" y2="200" stroke="#1E3A5F" stroke-width="8" stroke-linecap="round" stroke-opacity="0.85" />
+  <line x1="146" y1="218" x2="224" y2="232" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round" stroke-opacity="0.45" />
+  <line x1="146" y1="248" x2="216" y2="260" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round" stroke-opacity="0.45" />
+  <line x1="146" y1="278" x2="224" y2="292" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round" stroke-opacity="0.45" />
+  <!-- Subtle gold bookmark ribbon and rays on right page -->
+  <path d="M320 146 L348 141 L348 256 L334 242 L320 256 Z" fill="#C48F2D" />
+  <line x1="286" y1="280" x2="366" y2="266" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round" stroke-opacity="0.45" />
+  <line x1="286" y1="308" x2="352" y2="296" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round" stroke-opacity="0.45" />
+</svg>

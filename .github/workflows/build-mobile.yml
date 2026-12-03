@@ -21,11 +21,17 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Accept licenses & install Android SDK 36
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK_BIN="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          if [ -n "$SDK_BIN" ]; then
+            yes | "$SDK_BIN" --licenses >/dev/null 2>&1 || true
+            "$SDK_BIN" "platforms;android-36" "build-tools;36.0.0"
+          else
+            mkdir -p "$SDK_ROOT/licenses"
+            printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee' > "$SDK_ROOT/licenses/android-sdk-license"
+          fi
       - name: Install dependencies
         run: npm install
       - name: Build web bundle & sync Capacitor Android

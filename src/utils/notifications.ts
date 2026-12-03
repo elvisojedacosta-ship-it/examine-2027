@@ -92,6 +92,26 @@ export async function syncNativeDailySchedule(
   }
 }
 
+async function getReadyServiceWorker(timeoutMs = 1500): Promise<ServiceWorkerRegistration | null> {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const existing = await navigator.serviceWorker.getRegistration();
+    if (existing && (existing.active || existing.waiting || existing.installing)) {
+      const readyOrTimeout = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      ]);
+      return readyOrTimeout ?? existing;
+    }
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+  } catch {
+    return null;
+  }
+}
+
 export async function dispatchDailyNotification(
   entry: DailyTextEntry,
   wakeModeOption: WakeModeOption
@@ -133,36 +153,28 @@ export async function dispatchDailyNotification(
     return false;
   }
 
-  try {
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
-      if (reg && reg.active) {
-        reg.active.postMessage({
-          type: 'SHOW_DAILY_NOTIFICATION',
-          title,
-          body,
-          date: entry.data,
-          wakeMode,
-        });
-        return true;
-      }
-      if (reg && typeof reg.showNotification === 'function') {
-        await reg.showNotification(title, {
-          body,
-          icon: '/pwa-192x192.png',
-          badge: '/pwa-192x192.png',
-          tag: 'daily-text-reminder',
-          requireInteraction: wakeMode,
-          data: { date: entry.data, wakeMode },
-        });
-        return true;
-      }
+  const reg = await getReadyServiceWorker(1500);
+  if (reg && typeof reg.showNotification === 'function') {
+    try {
+      await reg.showNotification(title, {
+        body,
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-192x192.png',
+        tag: `daily-text-reminder-${Date.now()}`,
+        requireInteraction: wakeMode,
+        data: { date: entry.data, wakeMode },
+      });
+      return true;
+    } catch {
+      // Fall through to window.Notification fallback
     }
+  }
 
+  try {
     const notif = new Notification(title, {
       body,
       icon: '/pwa-192x192.png',
-      tag: 'daily-text-reminder',
+      tag: `daily-text-reminder-${Date.now()}`,
     });
     notif.onclick = () => {
       window.focus();

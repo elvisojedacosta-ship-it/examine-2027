@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-DxGHlHJF.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-BYfKboSP.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DEuf4KmM.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CjnbhQP6.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -24128,6 +24128,16 @@ async function syncNativeDailySchedule(enabled, timeHHMM, entry, wakeModeOption)
 		}] });
 	} catch {}
 }
+async function getReadyServiceWorker(timeoutMs = 1500) {
+	if (!("serviceWorker" in navigator)) return null;
+	try {
+		const existing = await navigator.serviceWorker.getRegistration();
+		if (existing && (existing.active || existing.waiting || existing.installing)) return await Promise.race([navigator.serviceWorker.ready, new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs))]) ?? existing;
+		return await Promise.race([navigator.serviceWorker.ready, new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs))]);
+	} catch {
+		return null;
+	}
+}
 async function dispatchDailyNotification(entry, wakeModeOption) {
 	const wakeMode = wakeModeOption === "notification_and_fullscreen";
 	const title = `Texto Diário · ${entry.titulo_data}`;
@@ -24150,38 +24160,26 @@ async function dispatchDailyNotification(entry, wakeModeOption) {
 	}
 	if (typeof window === "undefined" || !("Notification" in window)) return false;
 	if (Notification.permission !== "granted") return false;
+	const reg = await getReadyServiceWorker(1500);
+	if (reg && typeof reg.showNotification === "function") try {
+		await reg.showNotification(title, {
+			body,
+			icon: "/pwa-192x192.png",
+			badge: "/pwa-192x192.png",
+			tag: `daily-text-reminder-${Date.now()}`,
+			requireInteraction: wakeMode,
+			data: {
+				date: entry.data,
+				wakeMode
+			}
+		});
+		return true;
+	} catch {}
 	try {
-		if ("serviceWorker" in navigator) {
-			const reg = await navigator.serviceWorker.ready;
-			if (reg && reg.active) {
-				reg.active.postMessage({
-					type: "SHOW_DAILY_NOTIFICATION",
-					title,
-					body,
-					date: entry.data,
-					wakeMode
-				});
-				return true;
-			}
-			if (reg && typeof reg.showNotification === "function") {
-				await reg.showNotification(title, {
-					body,
-					icon: "/pwa-192x192.png",
-					badge: "/pwa-192x192.png",
-					tag: "daily-text-reminder",
-					requireInteraction: wakeMode,
-					data: {
-						date: entry.data,
-						wakeMode
-					}
-				});
-				return true;
-			}
-		}
 		const notif = new Notification(title, {
 			body,
 			icon: "/pwa-192x192.png",
-			tag: "daily-text-reminder"
+			tag: `daily-text-reminder-${Date.now()}`
 		});
 		notif.onclick = () => {
 			window.focus();

@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Czzyrv1A.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CUXCtUJ4.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DblWruDY.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CeO9X8ZO.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -23281,7 +23281,7 @@ var LINE_SPACING_CLASSES$1 = {
 	comfortable: "leading-[1.75]",
 	relaxed: "leading-[1.95]"
 };
-var DailyReaderView = ({ entry, yearText, activeTodayDate, isSimulatedDate, isRead, isFavorite, note, stats, settings, canGoPrev, canGoNext, onPrevDay, onNextDay, onGoToToday, onToggleRead, onToggleFavorite, onSaveNote, onOpenWakeMode, onUpdateTypography }) => {
+var DailyReaderView = ({ entry, yearText, deviceDateIso, activeTodayDate, isSimulatedDate, isRead, isFavorite, note, stats, settings, canGoPrev, canGoNext, onPrevDay, onNextDay, onGoToToday, onToggleRead, onToggleFavorite, onSaveNote, onOpenWakeMode, onUpdateTypography }) => {
 	const [noteDraft, setNoteDraft] = (0, import_react.useState)(note?.text ?? "");
 	const [noteStatus, setNoteStatus] = (0, import_react.useState)("idle");
 	const [showTypographyBar, setShowTypographyBar] = (0, import_react.useState)(false);
@@ -23606,10 +23606,10 @@ var DailyReaderView = ({ entry, yearText, activeTodayDate, isSimulatedDate, isRe
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-start justify-between gap-4 mb-5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-xs uppercase tracking-widest mb-1.5 tabular-nums",
 									style: { color: "var(--ink-muted)" },
-									children: [entry.data.split("-").reverse().join("/"), " · 2027"]
+									children: !isSimulatedDate && !deviceDateIso.startsWith("2027-") && entry.data === activeTodayDate ? `Hoje (${deviceDateIso.split("-").reverse().join("/")}) · Edição 2027` : `${entry.data.split("-").reverse().join("/")} · Edição 2027`
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 									className: "font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-balance",
 									style: { color: "var(--ink-primary)" },
@@ -27702,7 +27702,7 @@ var LINE_SPACING_CLASSES = {
 	comfortable: "leading-[1.75]",
 	relaxed: "leading-[1.95]"
 };
-var WakeFullscreenOverlay = ({ isOpen, entry, isRead, theme, fontSize, lineSpacing, dropCap, isSimulatedWake, onCycleTheme, onCycleFontSize, onCompleteAndClose }) => {
+var WakeFullscreenOverlay = ({ isOpen, entry, deviceDateIso, isRead, theme, fontSize, lineSpacing, dropCap, isSimulatedWake, onCycleTheme, onCycleFontSize, onCompleteAndClose }) => {
 	(0, import_react.useEffect)(() => {
 		if (!isOpen) return;
 		const prevOverflow = document.body.style.overflow;
@@ -27813,12 +27813,12 @@ var WakeFullscreenOverlay = ({ isOpen, entry, isRead, theme, fontSize, lineSpaci
 							className: "flex flex-wrap items-center gap-2 text-xs tracking-wide uppercase mb-3 tabular-nums",
 							style: { color: "var(--ink-muted)" },
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Examine as Escrituras · 2027" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Examine as Escrituras · Edição 2027" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									"aria-hidden": "true",
 									children: "·"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: entry.data.split("-").reverse().join("/") }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: !deviceDateIso.startsWith("2027-") ? `Hoje ${deviceDateIso.split("-").reverse().join("/")}` : entry.data.split("-").reverse().join("/") }),
 								isRead && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									"aria-hidden": "true",
 									children: "·"
@@ -28704,6 +28704,7 @@ function App() {
 			activeTab === "today" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DailyReaderView, {
 				entry: selectedEntry,
 				yearText: meta.texto_do_ano,
+				deviceDateIso,
 				activeTodayDate,
 				isSimulatedDate,
 				isRead: Boolean(readMap[selectedEntry.data]),
@@ -28767,6 +28768,7 @@ function App() {
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WakeFullscreenOverlay, {
 		isOpen: wakeOverlayOpen,
 		entry: wakeEntry,
+		deviceDateIso,
 		isRead: Boolean(wakeEntry && readMap[wakeEntry.data]),
 		theme: settings.theme,
 		fontSize: settings.fontSize,

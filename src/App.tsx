@@ -555,6 +555,7 @@ export default function App() {
           <DailyReaderView
             entry={selectedEntry}
             yearText={meta.texto_do_ano}
+            deviceDateIso={deviceDateIso}
             activeTodayDate={activeTodayDate}
             isSimulatedDate={isSimulatedDate}
             isRead={Boolean(readMap[selectedEntry.data])}
@@ -630,6 +631,7 @@ export default function App() {
       <WakeFullscreenOverlay
         isOpen={wakeOverlayOpen}
         entry={wakeEntry}
+        deviceDateIso={deviceDateIso}
         isRead={Boolean(wakeEntry && readMap[wakeEntry.data])}
         theme={settings.theme}
         fontSize={settings.fontSize}

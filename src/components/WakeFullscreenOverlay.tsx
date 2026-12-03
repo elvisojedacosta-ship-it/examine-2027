@@ -6,6 +6,7 @@ import type { DailyTextEntry, FontSizePreset, LineSpacingPreset, ThemeMode } fro
 interface WakeFullscreenOverlayProps {
   isOpen: boolean;
   entry: DailyTextEntry | null;
+  deviceDateIso: string;
   isRead: boolean;
   theme: ThemeMode;
   fontSize: FontSizePreset;
@@ -40,6 +41,7 @@ const LINE_SPACING_CLASSES: Record<LineSpacingPreset, string> = {
 export const WakeFullscreenOverlay: React.FC<WakeFullscreenOverlayProps> = ({
   isOpen,
   entry,
+  deviceDateIso,
   isRead,
   theme,
   fontSize,
@@ -138,9 +140,13 @@ export const WakeFullscreenOverlay: React.FC<WakeFullscreenOverlayProps> = ({
                 className="flex flex-wrap items-center gap-2 text-xs tracking-wide uppercase mb-3 tabular-nums"
                 style={{ color: 'var(--ink-muted)' }}
               >
-                <span>Examine as Escrituras · 2027</span>
+                <span>Examine as Escrituras · Edição 2027</span>
                 <span aria-hidden="true">·</span>
-                <span>{entry.data.split('-').reverse().join('/')}</span>
+                <span>
+                  {!deviceDateIso.startsWith('2027-')
+                    ? `Hoje ${deviceDateIso.split('-').reverse().join('/')}`
+                    : entry.data.split('-').reverse().join('/')}
+                </span>
                 {isRead && (
                   <>
                     <span aria-hidden="true">·</span>

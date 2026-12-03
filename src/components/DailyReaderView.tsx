@@ -30,6 +30,7 @@ import type { ReadingStats } from '../utils/streak';
 interface DailyReaderViewProps {
   entry: DailyTextEntry;
   yearText: YearText;
+  deviceDateIso: string;
   activeTodayDate: string;
   isSimulatedDate: boolean;
   isRead: boolean;
@@ -72,6 +73,7 @@ const LINE_SPACING_CLASSES: Record<LineSpacingPreset, string> = {
 export const DailyReaderView: React.FC<DailyReaderViewProps> = ({
   entry,
   yearText,
+  deviceDateIso,
   activeTodayDate,
   isSimulatedDate,
   isRead,
@@ -378,7 +380,11 @@ export const DailyReaderView: React.FC<DailyReaderViewProps> = ({
                     className="text-xs uppercase tracking-widest mb-1.5 tabular-nums"
                     style={{ color: 'var(--ink-muted)' }}
                   >
-                    {entry.data.split('-').reverse().join('/')} · 2027
+                    {!isSimulatedDate &&
+                    !deviceDateIso.startsWith('2027-') &&
+                    entry.data === activeTodayDate
+                      ? `Hoje (${deviceDateIso.split('-').reverse().join('/')}) · Edição 2027`
+                      : `${entry.data.split('-').reverse().join('/')} · Edição 2027`}
                   </p>
                   <h1
                     className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-balance"

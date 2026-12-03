@@ -4,7 +4,9 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   Globe,
+  Loader2,
   MessageCircle,
   QrCode,
   Share2,
@@ -21,6 +23,13 @@ import {
   savePublicUrl,
 } from '../utils/shareUrl';
 
+const GITHUB_RELEASE_API =
+  'https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/releases/latest';
+const GITHUB_ACTIONS_API =
+  'https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/actions/runs?per_page=1';
+const GITHUB_ACTIONS_URL =
+  'https://github.com/elvisojedacosta-ship-it/examine-2027/actions';
+
 interface ShareInstallSectionProps {
   onNotify: (message: string) => void;
 }
@@ -33,6 +42,8 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
   const [urlInput, setUrlInput] = useState<string>(() => loadSavedPublicUrl());
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [checkingApk, setCheckingApk] = useState(false);
+  const [apkStatusNote, setApkStatusNote] = useState<string | null>(null);
 
   const shareState = resolveShareState(savedCustomUrl);
   const activeUrl = shareState.url;
@@ -153,6 +164,71 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
     onNotify(
       'No Android Chrome: toque no menu (⋮) e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".'
     );
+  };
+
+  const handleDownloadApk = async () => {
+    setCheckingApk(true);
+    setApkStatusNote(null);
+    try {
+      const releaseRes = await fetch(GITHUB_RELEASE_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (releaseRes.ok) {
+        const data = (await releaseRes.json()) as {
+          assets?: Array<{ name?: string; browser_download_url?: string }>;
+        };
+        const apkAsset = data.assets?.find(
+          (a) => a.name?.endsWith('.apk') && a.browser_download_url
+        );
+        if (apkAsset?.browser_download_url) {
+          const link = document.createElement('a');
+          link.href = apkAsset.browser_download_url;
+          link.download = apkAsset.name || 'examine-2027.apk';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          onNotify('Download do examine-2027.apk iniciado!');
+          return;
+        }
+      }
+
+      // Check latest GitHub Actions run status to give honest feedback instead of 404
+      const actionsRes = await fetch(GITHUB_ACTIONS_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (actionsRes.ok) {
+        const runsData = (await actionsRes.json()) as {
+          workflow_runs?: Array<{ status?: string; conclusion?: string | null }>;
+        };
+        const latest = runsData.workflow_runs?.[0];
+        if (latest?.status === 'in_progress' || latest?.status === 'queued') {
+          setApkStatusNote(
+            'O arquivo .apk ainda está sendo compilado no GitHub (leva cerca de 3 minutos). Aguarde um instante e toque novamente.'
+          );
+          return;
+        }
+        if (latest?.conclusion === 'failure') {
+          setApkStatusNote(
+            'A compilação do APK no GitHub Actions encontrou um erro. Toque em "Ver Compilação no GitHub" abaixo para conferir.'
+          );
+          return;
+        }
+      }
+
+      // Fallback direct URL attempt
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = DIRECT_APK_DOWNLOAD_URL;
+      fallbackLink.download = 'examine-2027.apk';
+      document.body.appendChild(fallbackLink);
+      fallbackLink.click();
+      fallbackLink.remove();
+    } catch {
+      setApkStatusNote(
+        'Não foi possível verificar o arquivo agora. Confira na aba Actions do GitHub se a geração do APK já concluiu.'
+      );
+    } finally {
+      setCheckingApk(false);
+    }
   };
 
   const whatsAppHref = shareState.isReady ? getWhatsAppShareHref(activeUrl) : '';
@@ -364,20 +440,43 @@ export const ShareInstallSection: React.FC<ShareInstallSectionProps> = ({ onNoti
             </p>
           </div>
 
-          <a
-            href={DIRECT_APK_DOWNLOAD_URL}
-            download="examine-2027.apk"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
-          >
-            <Download className="w-4 h-4 shrink-0" />
-            <span>Baixar APK Direto (Android)</span>
-          </a>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={handleDownloadApk}
+              disabled={checkingApk}
+              className="w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-60"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
+              }}
+            >
+              {checkingApk ? (
+                <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 shrink-0" />
+              )}
+              <span>{checkingApk ? 'Verificando APK…' : 'Baixar APK Direto (Android)'}</span>
+            </button>
+
+            {apkStatusNote && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                  {apkStatusNote}
+                </p>
+                <a
+                  href={GITHUB_ACTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold underline"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Ver Compilação no GitHub</span>
+                </a>
+              </div>
+            )}
+          </div>
         </div>
 
         <div

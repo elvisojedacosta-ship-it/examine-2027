@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B19na2Hl.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-DxGHlHJF.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DBAKb1Og.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DEuf4KmM.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12501,6 +12501,26 @@ var Download = createLucideIcon("download", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ExternalLink = createLucideIcon("external-link", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "M10 14 21 3",
+		key: "gplh6r"
+	}],
+	["path", {
+		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+		key: "a6xqqp"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FileText = createLucideIcon("file-text", [
 	["path", {
 		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
@@ -12555,6 +12575,16 @@ var Globe = createLucideIcon("globe", [
 		key: "9i4pu4"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LoaderCircle = createLucideIcon("loader-circle", [["path", {
+	d: "M21 12a9 9 0 1 1-6.219-8.56",
+	key: "13zald"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -26755,6 +26785,9 @@ function getWhatsAppShareHref(targetUrl) {
 	return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 // src/components/ShareInstallSection.tsx
+var GITHUB_RELEASE_API = "https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/releases/latest";
+var GITHUB_ACTIONS_API = "https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/actions/runs?per_page=1";
+var GITHUB_ACTIONS_URL = "https://github.com/elvisojedacosta-ship-it/examine-2027/actions";
 var ShareInstallSection = ({ onNotify }) => {
 	const isNative = Capacitor.isNativePlatform();
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
@@ -26762,6 +26795,8 @@ var ShareInstallSection = ({ onNotify }) => {
 	const [urlInput, setUrlInput] = (0, import_react.useState)(() => loadSavedPublicUrl());
 	const [qrDataUrl, setQrDataUrl] = (0, import_react.useState)("");
 	const [copiedLink, setCopiedLink] = (0, import_react.useState)(false);
+	const [checkingApk, setCheckingApk] = (0, import_react.useState)(false);
+	const [apkStatusNote, setApkStatusNote] = (0, import_react.useState)(null);
 	const shareState = resolveShareState(savedCustomUrl);
 	const activeUrl = shareState.url;
 	(0, import_react.useEffect)(() => {
@@ -26856,6 +26891,48 @@ var ShareInstallSection = ({ onNotify }) => {
 			return;
 		}
 		onNotify("No Android Chrome: toque no menu (⋮) e selecione \"Instalar aplicativo\" ou \"Adicionar à tela inicial\".");
+	};
+	const handleDownloadApk = async () => {
+		setCheckingApk(true);
+		setApkStatusNote(null);
+		try {
+			const releaseRes = await fetch(GITHUB_RELEASE_API, { headers: { Accept: "application/vnd.github+json" } });
+			if (releaseRes.ok) {
+				const apkAsset = (await releaseRes.json()).assets?.find((a) => a.name?.endsWith(".apk") && a.browser_download_url);
+				if (apkAsset?.browser_download_url) {
+					const link = document.createElement("a");
+					link.href = apkAsset.browser_download_url;
+					link.download = apkAsset.name || "examine-2027.apk";
+					document.body.appendChild(link);
+					link.click();
+					link.remove();
+					onNotify("Download do examine-2027.apk iniciado!");
+					return;
+				}
+			}
+			const actionsRes = await fetch(GITHUB_ACTIONS_API, { headers: { Accept: "application/vnd.github+json" } });
+			if (actionsRes.ok) {
+				const latest = (await actionsRes.json()).workflow_runs?.[0];
+				if (latest?.status === "in_progress" || latest?.status === "queued") {
+					setApkStatusNote("O arquivo .apk ainda está sendo compilado no GitHub (leva cerca de 3 minutos). Aguarde um instante e toque novamente.");
+					return;
+				}
+				if (latest?.conclusion === "failure") {
+					setApkStatusNote("A compilação do APK no GitHub Actions encontrou um erro. Toque em \"Ver Compilação no GitHub\" abaixo para conferir.");
+					return;
+				}
+			}
+			const fallbackLink = document.createElement("a");
+			fallbackLink.href = DIRECT_APK_DOWNLOAD_URL;
+			fallbackLink.download = "examine-2027.apk";
+			document.body.appendChild(fallbackLink);
+			fallbackLink.click();
+			fallbackLink.remove();
+		} catch {
+			setApkStatusNote("Não foi possível verificar o arquivo agora. Confira na aba Actions do GitHub se a geração do APK já concluiu.");
+		} finally {
+			setCheckingApk(false);
+		}
 	};
 	const whatsAppHref = shareState.isReady ? getWhatsAppShareHref(activeUrl) : "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -27064,17 +27141,33 @@ var ShareInstallSection = ({ onNotify }) => {
 								" diretamente para instalar ou enviar pelo WhatsApp."
 							]
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-						href: DIRECT_APK_DOWNLOAD_URL,
-						download: "examine-2027.apk",
-						target: "_blank",
-						rel: "noopener noreferrer",
-						className: "min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap",
-						style: {
-							backgroundColor: "var(--accent)",
-							color: "var(--accent-fg)"
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Baixar APK Direto (Android)" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: handleDownloadApk,
+							disabled: checkingApk,
+							className: "w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-60",
+							style: {
+								backgroundColor: "var(--accent)",
+								color: "var(--accent-fg)"
+							},
+							children: [checkingApk ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 shrink-0 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingApk ? "Verificando APK…" : "Baixar APK Direto (Android)" })]
+						}), apkStatusNote && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] leading-relaxed",
+								style: { color: "var(--ink-secondary)" },
+								children: apkStatusNote
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: GITHUB_ACTIONS_URL,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "inline-flex items-center gap-1 text-[11px] font-semibold underline",
+								style: { color: "var(--accent)" },
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Ver Compilação no GitHub" })]
+							})]
+						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "rounded-xl border p-4 flex flex-col justify-between gap-3",

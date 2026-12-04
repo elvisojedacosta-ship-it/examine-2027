@@ -11,6 +11,7 @@ import {
   Flame,
   Lock,
   Maximize2,
+  MessageCircle,
   RotateCcw,
   Save,
   Sparkles,
@@ -27,6 +28,7 @@ import type {
   YearText,
 } from '../types/dailyText';
 import type { ReadingStats } from '../utils/streak';
+import { buildWhatsAppDailyTextHref } from '../utils/shareUrl';
 
 interface DailyReaderViewProps {
   entry: DailyTextEntry;
@@ -514,24 +516,42 @@ export const DailyReaderView: React.FC<DailyReaderViewProps> = ({
                 </div>
               )}
 
-              {/* Primary Action: Mark as Read & Prev/Next Swipe Controls */}
+              {/* Primary Action: Mark as Read, WhatsApp Share & Prev/Next Controls */}
               <div
-                className="mt-7 pt-5 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+                className="mt-7 pt-5 border-t flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3"
                 style={{ borderColor: 'var(--border-hairline)' }}
               >
-                <button
-                  type="button"
-                  onClick={onToggleRead}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.99] cursor-pointer whitespace-nowrap"
-                  style={{
-                    backgroundColor: isRead ? 'var(--success-bg)' : 'var(--accent)',
-                    color: isRead ? 'var(--success-ink)' : 'var(--accent-fg)',
-                    border: isRead ? '1px solid var(--border-hairline)' : 'none',
-                  }}
-                >
-                  {isRead ? <Check className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                  <span>{isRead ? 'Leitura concluída' : 'Marcar como lido'}</span>
-                </button>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onToggleRead}
+                    className="min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.99] cursor-pointer whitespace-nowrap"
+                    style={{
+                      backgroundColor: isRead ? 'var(--success-bg)' : 'var(--accent)',
+                      color: isRead ? 'var(--success-ink)' : 'var(--accent-fg)',
+                      border: isRead ? '1px solid var(--border-hairline)' : 'none',
+                    }}
+                  >
+                    {isRead ? <Check className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                    <span>{isRead ? 'Leitura concluída' : 'Marcar como lido'}</span>
+                  </button>
+
+                  <a
+                    href={buildWhatsAppDailyTextHref(entry)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--success-ink)',
+                    }}
+                    aria-label="Compartilhar este texto somente pelo WhatsApp"
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>Enviar no WhatsApp</span>
+                  </a>
+                </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-2">
                   <button

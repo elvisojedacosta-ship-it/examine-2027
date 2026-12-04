@@ -198,6 +198,9 @@ export function validateBackupPayload(input: unknown): LocalBackupPayload | null
       typeof rawSettings.scheduleOnboardingDone === 'boolean'
         ? rawSettings.scheduleOnboardingDone
         : false,
+    lastWeeklyCelebrationDate: isValidDate2027(rawSettings.lastWeeklyCelebrationDate)
+      ? rawSettings.lastWeeklyCelebrationDate
+      : null,
   };
 
   const readProgress = obj.readProgress

@@ -47,6 +47,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   lastFollowupNotifiedDate: null,
   lastWakeShownDate: null,
   scheduleOnboardingDone: false,
+  lastWeeklyCelebrationDate: null,
 };
 
 let dbPromise: Promise<IDBDatabase> | null = null;

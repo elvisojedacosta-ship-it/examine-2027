@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-CbEfVcSZ.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-YXe7Y6da.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CjFGxwB-.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DlSc7Np2.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12244,6 +12244,21 @@ var createLucideIcon = (iconName, iconNode) => {
 	Component.displayName = toPascalCase(iconName);
 	return Component;
 };
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Award = createLucideIcon("award", [["path", {
+	d: "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526",
+	key: "1yiouv"
+}], ["circle", {
+	cx: "12",
+	cy: "8",
+	r: "6",
+	key: "1vp47v"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23330,6 +23345,91 @@ var motion = /* @__PURE__ */ createMotionProxy({
 	...drag,
 	...layout
 }, createDomVisualElement);
+// src/utils/shareUrl.ts
+var APP_PUBLIC_NAME = "Examine as Escrituras — 2027";
+var DIRECT_APK_DOWNLOAD_URL = "https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk";
+var STORAGE_KEY = "examine2027_public_url";
+function normalizePublicUrl(rawInput) {
+	const trimmed = rawInput.trim();
+	if (!trimmed) return null;
+	const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+	try {
+		const parsed = new URL(withScheme);
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+		if (!parsed.hostname || !parsed.hostname.includes(".")) return null;
+		if (parsed.hostname.includes("ais-dev-") || parsed.hostname.includes("ais-pre-")) return null;
+		const cleanPath = parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, "");
+		return `${parsed.origin}${cleanPath}`;
+	} catch {
+		return null;
+	}
+}
+function loadSavedPublicUrl() {
+	if (typeof window === "undefined") return "";
+	try {
+		return normalizePublicUrl(window.localStorage.getItem(STORAGE_KEY) ?? "") ?? "";
+	} catch {
+		return "";
+	}
+}
+function savePublicUrl(rawInput) {
+	if (typeof window === "undefined") return null;
+	const trimmed = rawInput.trim();
+	if (!trimmed) {
+		try {
+			window.localStorage.removeItem(STORAGE_KEY);
+		} catch {}
+		return "";
+	}
+	const normalized = normalizePublicUrl(trimmed);
+	if (!normalized) return null;
+	try {
+		window.localStorage.setItem(STORAGE_KEY, normalized);
+	} catch {}
+	return normalized;
+}
+function resolveShareState(savedCustomUrl) {
+	const custom = normalizePublicUrl(savedCustomUrl ?? loadSavedPublicUrl());
+	if (custom) return {
+		url: custom,
+		isReady: true,
+		source: "custom"
+	};
+	if (typeof window === "undefined" || Capacitor.isNativePlatform()) return {
+		url: "",
+		isReady: false,
+		source: "unconfigured"
+	};
+	const { origin, hostname } = window.location;
+	const isPrivateOrLocal = hostname === "localhost" || hostname === "127.0.0.1" || hostname.startsWith("192.168.") || hostname.startsWith("10.") || hostname.includes("ais-dev-") || hostname.includes("ais-pre-");
+	if (/^https?:/.test(origin) && !isPrivateOrLocal) return {
+		url: origin,
+		isReady: true,
+		source: "origin"
+	};
+	return {
+		url: "",
+		isReady: false,
+		source: "unconfigured"
+	};
+}
+function getWhatsAppShareHref(targetUrl) {
+	const message = `${APP_PUBLIC_NAME}\nAcesse e instale no celular (leitura 100% offline):\n${targetUrl}`;
+	return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+function buildWhatsAppDailyTextHref(entry) {
+	const parts = [
+		`*${entry.titulo_data}*`,
+		"",
+		`“${entry.texto_versiculo}” — _${entry.citacao_biblica}_`,
+		"",
+		...entry.paragraphs
+	];
+	if (entry.leitura_celebracao) parts.push("", `Leitura da Celebração: ${entry.leitura_celebracao}`);
+	if (entry.referencia_estudo) parts.push("", `Fonte: ${entry.referencia_estudo}`);
+	parts.push("", APP_PUBLIC_NAME);
+	return `https://wa.me/?text=${encodeURIComponent(parts.join("\n"))}`;
+}
 // src/components/DailyReaderView.tsx
 var VERSE_SIZE_CLASSES$1 = {
 	sm: "text-lg sm:text-xl",
@@ -23778,18 +23878,33 @@ var DailyReaderView = ({ entry, yearText, deviceDateIso, activeTodayDate, isSimu
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-7 pt-5 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3",
+								className: "mt-7 pt-5 border-t flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3",
 								style: { borderColor: "var(--border-hairline)" },
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: onToggleRead,
-									className: "min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.99] cursor-pointer whitespace-nowrap",
-									style: {
-										backgroundColor: isRead ? "var(--success-bg)" : "var(--accent)",
-										color: isRead ? "var(--success-ink)" : "var(--accent-fg)",
-										border: isRead ? "1px solid var(--border-hairline)" : "none"
-									},
-									children: [isRead ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRead ? "Leitura concluída" : "Marcar como lido" })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onToggleRead,
+										className: "min-h-[48px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.99] cursor-pointer whitespace-nowrap",
+										style: {
+											backgroundColor: isRead ? "var(--success-bg)" : "var(--accent)",
+											color: isRead ? "var(--success-ink)" : "var(--accent-fg)",
+											border: isRead ? "1px solid var(--border-hairline)" : "none"
+										},
+										children: [isRead ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRead ? "Leitura concluída" : "Marcar como lido" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										href: buildWhatsAppDailyTextHref(entry),
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+										style: {
+											borderColor: "var(--border-hairline)",
+											backgroundColor: "var(--bg-surface)",
+											color: "var(--success-ink)"
+										},
+										"aria-label": "Compartilhar este texto somente pelo WhatsApp",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enviar no WhatsApp" })]
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between sm:justify-end gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -24438,7 +24553,8 @@ function validateBackupPayload(input) {
 		lastNotifiedAt: typeof rawSettings.lastNotifiedAt === "number" && Number.isFinite(rawSettings.lastNotifiedAt) ? rawSettings.lastNotifiedAt : null,
 		lastFollowupNotifiedDate: isValidDate2027(rawSettings.lastFollowupNotifiedDate) ? rawSettings.lastFollowupNotifiedDate : null,
 		lastWakeShownDate: isValidDate2027(rawSettings.lastWakeShownDate) ? rawSettings.lastWakeShownDate : null,
-		scheduleOnboardingDone: typeof rawSettings.scheduleOnboardingDone === "boolean" ? rawSettings.scheduleOnboardingDone : false
+		scheduleOnboardingDone: typeof rawSettings.scheduleOnboardingDone === "boolean" ? rawSettings.scheduleOnboardingDone : false,
+		lastWeeklyCelebrationDate: isValidDate2027(rawSettings.lastWeeklyCelebrationDate) ? rawSettings.lastWeeklyCelebrationDate : null
 	};
 	const readProgress = obj.readProgress.filter((r) => Boolean(r && typeof r === "object" && isValidDate2027(r.date))).map((r) => ({
 		date: r.date,
@@ -26779,7 +26895,7 @@ var require_svg_tag = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return svgTag;
 	};
 }));
-// src/utils/shareUrl.ts
+// src/components/ShareInstallSection.tsx
 var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
 	var canPromise = require_can_promise();
 	var QRCode = require_qrcode();
@@ -26839,78 +26955,6 @@ var import_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((ex
 		return SvgRenderer.render(data, opts);
 	});
 })))(), 1);
-var APP_PUBLIC_NAME = "Examine as Escrituras — 2027";
-var DIRECT_APK_DOWNLOAD_URL = "https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk";
-var STORAGE_KEY = "examine2027_public_url";
-function normalizePublicUrl(rawInput) {
-	const trimmed = rawInput.trim();
-	if (!trimmed) return null;
-	const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-	try {
-		const parsed = new URL(withScheme);
-		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-		if (!parsed.hostname || !parsed.hostname.includes(".")) return null;
-		if (parsed.hostname.includes("ais-dev-") || parsed.hostname.includes("ais-pre-")) return null;
-		const cleanPath = parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, "");
-		return `${parsed.origin}${cleanPath}`;
-	} catch {
-		return null;
-	}
-}
-function loadSavedPublicUrl() {
-	if (typeof window === "undefined") return "";
-	try {
-		return normalizePublicUrl(window.localStorage.getItem(STORAGE_KEY) ?? "") ?? "";
-	} catch {
-		return "";
-	}
-}
-function savePublicUrl(rawInput) {
-	if (typeof window === "undefined") return null;
-	const trimmed = rawInput.trim();
-	if (!trimmed) {
-		try {
-			window.localStorage.removeItem(STORAGE_KEY);
-		} catch {}
-		return "";
-	}
-	const normalized = normalizePublicUrl(trimmed);
-	if (!normalized) return null;
-	try {
-		window.localStorage.setItem(STORAGE_KEY, normalized);
-	} catch {}
-	return normalized;
-}
-function resolveShareState(savedCustomUrl) {
-	const custom = normalizePublicUrl(savedCustomUrl ?? loadSavedPublicUrl());
-	if (custom) return {
-		url: custom,
-		isReady: true,
-		source: "custom"
-	};
-	if (typeof window === "undefined" || Capacitor.isNativePlatform()) return {
-		url: "",
-		isReady: false,
-		source: "unconfigured"
-	};
-	const { origin, hostname } = window.location;
-	const isPrivateOrLocal = hostname === "localhost" || hostname === "127.0.0.1" || hostname.startsWith("192.168.") || hostname.startsWith("10.") || hostname.includes("ais-dev-") || hostname.includes("ais-pre-");
-	if (/^https?:/.test(origin) && !isPrivateOrLocal) return {
-		url: origin,
-		isReady: true,
-		source: "origin"
-	};
-	return {
-		url: "",
-		isReady: false,
-		source: "unconfigured"
-	};
-}
-function getWhatsAppShareHref(targetUrl) {
-	const message = `${APP_PUBLIC_NAME}\nAcesse e instale no celular (leitura 100% offline):\n${targetUrl}`;
-	return `https://wa.me/?text=${encodeURIComponent(message)}`;
-}
-// src/components/ShareInstallSection.tsx
 var GITHUB_RELEASE_API = "https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/releases/latest";
 var GITHUB_ACTIONS_API = "https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/actions/runs?per_page=1";
 var GITHUB_ACTIONS_URL = "https://github.com/elvisojedacosta-ship-it/examine-2027/actions";
@@ -28085,18 +28129,30 @@ var WakeFullscreenOverlay = ({ isOpen, entry, deviceDateIso, isRead, theme, font
 					backgroundColor: "var(--bg-nav)",
 					backdropFilter: "blur(12px)"
 				},
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "max-w-2xl mx-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-2xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: onCompleteAndClose,
-						className: "w-full min-h-[52px] px-6 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition-transform active:scale-[0.99] cursor-pointer shadow-sm",
+						className: "flex-1 min-h-[52px] px-6 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition-transform active:scale-[0.99] cursor-pointer shadow-sm whitespace-nowrap",
 						style: {
 							backgroundColor: "var(--accent)",
 							color: "var(--accent-fg)"
 						},
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-5 h-5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Marcar como lido e Fechar" })]
-					})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+						href: buildWhatsAppDailyTextHref(entry),
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "min-h-[52px] px-5 py-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+						style: {
+							borderColor: "var(--border-hairline)",
+							backgroundColor: "var(--bg-surface)",
+							color: "var(--success-ink)"
+						},
+						"aria-label": "Compartilhar este texto somente pelo WhatsApp",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageCircle, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "WhatsApp" })]
+					})]
 				})
 			})
 		]
@@ -28295,6 +28351,151 @@ var WakeScheduleModal = ({ isOpen, initialTime, initialMode, reminderEnabled, on
 		})
 	});
 };
+// src/components/WeeklyCelebrationModal.tsx
+var WeeklyCelebrationModal = ({ isOpen, weekDays, stats, onClose }) => {
+	(0, import_react.useEffect)(() => {
+		if (!isOpen) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [isOpen, onClose]);
+	if (!isOpen) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[106] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "weekly-celebration-title",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-md rounded-2xl border p-6 shadow-xl space-y-5",
+			style: {
+				backgroundColor: "var(--bg-surface-elevated)",
+				borderColor: "var(--border-hairline)",
+				color: "var(--ink-primary)"
+			},
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "w-11 h-11 rounded-xl border flex items-center justify-center shrink-0",
+							style: {
+								backgroundColor: "var(--celebration-bg)",
+								borderColor: "var(--celebration-border)",
+								color: "var(--celebration-ink)"
+							},
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, { className: "w-5 h-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium",
+								style: { color: "var(--celebration-ink)" },
+								children: "Domingo · 7 de 7 dias lidos"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								id: "weekly-celebration-title",
+								className: "font-editorial text-xl font-semibold tracking-tight text-balance",
+								children: "Parabéns! Semana completa!"
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "min-h-[44px] min-w-[44px] -mt-1 -mr-1 rounded-xl flex items-center justify-center cursor-pointer shrink-0",
+						style: { color: "var(--ink-secondary)" },
+						"aria-label": "Fechar parabéns da semana",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "text-sm leading-relaxed",
+					style: { color: "var(--ink-secondary)" },
+					children: [
+						"Você conseguiu ler os textos diários de todos os ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							style: { color: "var(--ink-primary)" },
+							children: "7 dias desta semana"
+						}),
+						". Que excelente exemplo de constância espiritual!"
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rounded-xl border p-3.5",
+					style: {
+						backgroundColor: "var(--bg-surface)",
+						borderColor: "var(--border-hairline)"
+					},
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-7 gap-1.5 text-center",
+						children: weekDays.map((day) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col items-center gap-1.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] font-medium",
+									style: { color: "var(--ink-secondary)" },
+									children: day.shortLabel
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "w-9 h-9 rounded-lg border flex items-center justify-center",
+									style: {
+										backgroundColor: "var(--success-bg)",
+										borderColor: "var(--border-hairline)",
+										color: "var(--success-ink)"
+									},
+									title: `${day.shortLabel} (${day.date.split("-").reverse().join("/")})`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] tabular-nums",
+									style: { color: "var(--ink-muted)" },
+									children: day.dayNumber
+								})
+							]
+						}, day.date))
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
+					className: "grid grid-cols-2 gap-4 pt-3 border-t",
+					style: { borderColor: "var(--border-hairline)" },
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
+						className: "text-xs",
+						style: { color: "var(--ink-muted)" },
+						children: "Sequência atual"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dd", {
+						className: "text-lg font-semibold tabular-nums mt-0.5",
+						children: [
+							stats.currentStreak,
+							" ",
+							stats.currentStreak === 1 ? "dia" : "dias"
+						]
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
+						className: "text-xs",
+						style: { color: "var(--ink-muted)" },
+						children: "Leitura em 2027"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dd", {
+						className: "text-lg font-semibold tabular-nums mt-0.5",
+						children: [
+							stats.readCount,
+							"/",
+							stats.totalDays
+						]
+					})] })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onClose,
+					className: "w-full min-h-[48px] px-5 rounded-xl text-sm font-semibold flex items-center justify-center cursor-pointer whitespace-nowrap",
+					style: {
+						backgroundColor: "var(--accent)",
+						color: "var(--accent-fg)"
+					},
+					children: "Continuar"
+				})
+			]
+		})
+	});
+};
 // src/utils/crypto.ts
 /**
 * Local-first AES-GCM 256-bit encryption using Web Crypto API.
@@ -28384,7 +28585,8 @@ var DEFAULT_USER_SETTINGS = {
 	lastNotifiedAt: null,
 	lastFollowupNotifiedDate: null,
 	lastWakeShownDate: null,
-	scheduleOnboardingDone: false
+	scheduleOnboardingDone: false,
+	lastWeeklyCelebrationDate: null
 };
 var dbPromise = null;
 var cachedCryptoKey = null;
@@ -28684,6 +28886,44 @@ function calculateReadingStats(entries, readMap, activeDate) {
 		longestStreak
 	};
 }
+var WEEKDAY_LABELS_MON_TO_SUN = [
+	"Seg",
+	"Ter",
+	"Qua",
+	"Qui",
+	"Sex",
+	"Sáb",
+	"Dom"
+];
+function isLocalIsoSunday(isoDate) {
+	const [y, m, d] = isoDate.split("-").map(Number);
+	if (!y || !m || !d) return false;
+	return new Date(y, m - 1, d).getDay() === 0;
+}
+function getSundaySevenDayStatus(activeTodayDate, deviceDateIso, isSimulatedDate, readMap) {
+	const isSunday = isLocalIsoSunday(isSimulatedDate ? activeTodayDate : deviceDateIso);
+	const weekDays = [];
+	for (let offset = -6; offset <= 0; offset += 1) {
+		const targetIso = addDays2027(activeTodayDate, offset);
+		if (!targetIso) return {
+			isSunday,
+			isFullWeekRead: false,
+			weekDays: []
+		};
+		const dayNumber = Number(targetIso.split("-")[2]) || 0;
+		weekDays.push({
+			date: targetIso,
+			shortLabel: WEEKDAY_LABELS_MON_TO_SUN[offset + 6],
+			dayNumber,
+			isRead: Boolean(readMap[targetIso])
+		});
+	}
+	return {
+		isSunday,
+		isFullWeekRead: isSunday && weekDays.length === 7 && weekDays.every((day) => day.isRead),
+		weekDays
+	};
+}
 // src/App.tsx
 var THEME_META_COLORS = {
 	light: "#FBF9F5",
@@ -28705,6 +28945,7 @@ function App() {
 	const [wakeOverlayOpen, setWakeOverlayOpen] = (0, import_react.useState)(false);
 	const [wakeSimulated, setWakeSimulated] = (0, import_react.useState)(false);
 	const [scheduleModalOpen, setScheduleModalOpen] = (0, import_react.useState)(false);
+	const [weeklyCelebrationOpen, setWeeklyCelebrationOpen] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		const root = document.documentElement;
 		root.setAttribute("data-theme", settings.theme);
@@ -28775,6 +29016,12 @@ function App() {
 		entries,
 		readMap,
 		activeTodayDate
+	]);
+	const sundayWeekStatus = (0, import_react.useMemo)(() => getSundaySevenDayStatus(activeTodayDate, deviceDateIso, isSimulatedDate, readMap), [
+		activeTodayDate,
+		deviceDateIso,
+		isSimulatedDate,
+		readMap
 	]);
 	const updateSettings = (0, import_react.useCallback)((patch) => {
 		setSettings((prev) => {
@@ -28859,6 +29106,20 @@ function App() {
 		activeTab,
 		wakeOverlayOpen,
 		settings.scheduleOnboardingDone
+	]);
+	(0, import_react.useEffect)(() => {
+		if (isLoading || loadError) return;
+		if (wakeOverlayOpen || scheduleModalOpen) return;
+		if (sundayWeekStatus.isSunday && sundayWeekStatus.isFullWeekRead && settings.lastWeeklyCelebrationDate !== activeTodayDate) setWeeklyCelebrationOpen(true);
+	}, [
+		isLoading,
+		loadError,
+		wakeOverlayOpen,
+		scheduleModalOpen,
+		sundayWeekStatus.isSunday,
+		sundayWeekStatus.isFullWeekRead,
+		settings.lastWeeklyCelebrationDate,
+		activeTodayDate
 	]);
 	const isActiveTodayRead = Boolean(readMap[activeTodayDate]);
 	(0, import_react.useEffect)(() => {
@@ -29201,6 +29462,15 @@ function App() {
 			onCycleTheme: handleCycleTheme,
 			onCycleFontSize: handleCycleFontSize,
 			onCompleteAndClose: handleWakeCompleteAndClose
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WeeklyCelebrationModal, {
+			isOpen: weeklyCelebrationOpen,
+			weekDays: sundayWeekStatus.weekDays,
+			stats,
+			onClose: () => {
+				setWeeklyCelebrationOpen(false);
+				updateSettings({ lastWeeklyCelebrationDate: activeTodayDate });
+			}
 		})
 	] });
 }

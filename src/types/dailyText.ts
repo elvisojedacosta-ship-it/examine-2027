@@ -63,6 +63,7 @@ export interface UserSettings {
   lastFollowupNotifiedDate: string | null;
   lastWakeShownDate: string | null;
   scheduleOnboardingDone: boolean;
+  lastWeeklyCelebrationDate: string | null;
 }
 
 export interface ReadProgressRecord {

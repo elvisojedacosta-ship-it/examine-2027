@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { BookOpen, CalendarHeart, CheckCircle2, Sparkles, Type } from 'lucide-react';
+import { BookOpen, CalendarHeart, CheckCircle2, MessageCircle, Sparkles, Type } from 'lucide-react';
 import type { DailyTextEntry, FontSizePreset, LineSpacingPreset, ThemeMode } from '../types/dailyText';
+import { buildWhatsAppDailyTextHref } from '../utils/shareUrl';
 
 interface WakeFullscreenOverlayProps {
   isOpen: boolean;
@@ -258,11 +259,11 @@ export const WakeFullscreenOverlay: React.FC<WakeFullscreenOverlayProps> = ({
               backdropFilter: 'blur(12px)',
             }}
           >
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <button
                 type="button"
                 onClick={onCompleteAndClose}
-                className="w-full min-h-[52px] px-6 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition-transform active:scale-[0.99] cursor-pointer shadow-sm"
+                className="flex-1 min-h-[52px] px-6 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition-transform active:scale-[0.99] cursor-pointer shadow-sm whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-fg)',
@@ -271,6 +272,22 @@ export const WakeFullscreenOverlay: React.FC<WakeFullscreenOverlayProps> = ({
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>Marcar como lido e Fechar</span>
               </button>
+
+              <a
+                href={buildWhatsAppDailyTextHref(entry)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[52px] px-5 py-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--success-ink)',
+                }}
+                aria-label="Compartilhar este texto somente pelo WhatsApp"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
             </div>
           </footer>
         </motion.div>

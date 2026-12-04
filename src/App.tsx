@@ -9,6 +9,7 @@ import { SavedAndNotesView } from './components/SavedAndNotesView';
 import { SettingsView } from './components/SettingsView';
 import { WakeFullscreenOverlay } from './components/WakeFullscreenOverlay';
 import { WakeScheduleModal } from './components/WakeScheduleModal';
+import { WeeklyCelebrationModal } from './components/WeeklyCelebrationModal';
 import {
   DEFAULT_USER_SETTINGS,
   exportLocalBackup,
@@ -48,7 +49,7 @@ import {
   resolveActiveDate2027,
   validateBackupPayload,
 } from './utils/sanitize';
-import { calculateReadingStats } from './utils/streak';
+import { calculateReadingStats, getSundaySevenDayStatus } from './utils/streak';
 
 const THEME_META_COLORS: Record<ThemeMode, string> = {
   light: '#FBF9F5',
@@ -74,6 +75,7 @@ export default function App() {
   const [wakeOverlayOpen, setWakeOverlayOpen] = useState(false);
   const [wakeSimulated, setWakeSimulated] = useState(false);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [weeklyCelebrationOpen, setWeeklyCelebrationOpen] = useState(false);
 
   // Sync theme attributes to documentElement
   useEffect(() => {
@@ -182,6 +184,11 @@ export default function App() {
   const stats = useMemo(
     () => calculateReadingStats(entries, readMap, activeTodayDate),
     [entries, readMap, activeTodayDate]
+  );
+
+  const sundayWeekStatus = useMemo(
+    () => getSundaySevenDayStatus(activeTodayDate, deviceDateIso, isSimulatedDate, readMap),
+    [activeTodayDate, deviceDateIso, isSimulatedDate, readMap]
   );
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
@@ -302,6 +309,28 @@ export default function App() {
       setScheduleModalOpen(true);
     }
   }, [isLoading, loadError, activeTab, wakeOverlayOpen, settings.scheduleOnboardingDone]);
+
+  // Show Sunday celebration pop-up when all 7 days of the week are read
+  useEffect(() => {
+    if (isLoading || loadError) return;
+    if (wakeOverlayOpen || scheduleModalOpen) return;
+    if (
+      sundayWeekStatus.isSunday &&
+      sundayWeekStatus.isFullWeekRead &&
+      settings.lastWeeklyCelebrationDate !== activeTodayDate
+    ) {
+      setWeeklyCelebrationOpen(true);
+    }
+  }, [
+    isLoading,
+    loadError,
+    wakeOverlayOpen,
+    scheduleModalOpen,
+    sundayWeekStatus.isSunday,
+    sundayWeekStatus.isFullWeekRead,
+    settings.lastWeeklyCelebrationDate,
+    activeTodayDate,
+  ]);
 
   const isActiveTodayRead = Boolean(readMap[activeTodayDate]);
 
@@ -709,6 +738,16 @@ export default function App() {
         onCycleTheme={handleCycleTheme}
         onCycleFontSize={handleCycleFontSize}
         onCompleteAndClose={handleWakeCompleteAndClose}
+      />
+      {/* Sunday 7-Day Completion Celebration Pop-up */}
+      <WeeklyCelebrationModal
+        isOpen={weeklyCelebrationOpen}
+        weekDays={sundayWeekStatus.weekDays}
+        stats={stats}
+        onClose={() => {
+          setWeeklyCelebrationOpen(false);
+          updateSettings({ lastWeeklyCelebrationDate: activeTodayDate });
+        }}
       />
     </>
   );

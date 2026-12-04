@@ -58,3 +58,62 @@ export function calculateReadingStats(
     longestStreak,
   };
 }
+
+export interface WeekDayStatus {
+  date: string;
+  shortLabel: string;
+  dayNumber: number;
+  isRead: boolean;
+}
+
+export interface SundaySevenDayStatus {
+  isSunday: boolean;
+  isFullWeekRead: boolean;
+  weekDays: WeekDayStatus[];
+}
+
+const WEEKDAY_LABELS_MON_TO_SUN = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+function isLocalIsoSunday(isoDate: string): boolean {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  return new Date(y, m - 1, d).getDay() === 0;
+}
+
+export function getSundaySevenDayStatus(
+  activeTodayDate: string,
+  deviceDateIso: string,
+  isSimulatedDate: boolean,
+  readMap: Record<string, ReadProgressRecord>
+): SundaySevenDayStatus {
+  const sundayCheckIso = isSimulatedDate ? activeTodayDate : deviceDateIso;
+  const isSunday = isLocalIsoSunday(sundayCheckIso);
+
+  const weekDays: WeekDayStatus[] = [];
+  for (let offset = -6; offset <= 0; offset += 1) {
+    const targetIso = addDays2027(activeTodayDate, offset);
+    if (!targetIso) {
+      return {
+        isSunday,
+        isFullWeekRead: false,
+        weekDays: [],
+      };
+    }
+    const dayNumber = Number(targetIso.split('-')[2]) || 0;
+    weekDays.push({
+      date: targetIso,
+      shortLabel: WEEKDAY_LABELS_MON_TO_SUN[offset + 6],
+      dayNumber,
+      isRead: Boolean(readMap[targetIso]),
+    });
+  }
+
+  const isFullWeekRead =
+    isSunday && weekDays.length === 7 && weekDays.every((day) => day.isRead);
+
+  return {
+    isSunday,
+    isFullWeekRead,
+    weekDays,
+  };
+}

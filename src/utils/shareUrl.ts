@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import type { DailyTextEntry } from '../types/dailyText';
 
 export const APP_PUBLIC_NAME = 'Examine as Escrituras — 2027';
 export const APP_PUBLIC_SLUG = 'examine-2027';
@@ -105,4 +106,24 @@ export function getPWABuilderUrl(targetUrl: string): string {
 export function getWhatsAppShareHref(targetUrl: string): string {
   const message = `${APP_PUBLIC_NAME}\nAcesse e instale no celular (leitura 100% offline):\n${targetUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+export function buildWhatsAppDailyTextHref(entry: DailyTextEntry): string {
+  const parts: string[] = [
+    `*${entry.titulo_data}*`,
+    '',
+    `“${entry.texto_versiculo}” — _${entry.citacao_biblica}_`,
+    '',
+    ...entry.paragraphs,
+  ];
+
+  if (entry.leitura_celebracao) {
+    parts.push('', `Leitura da Celebração: ${entry.leitura_celebracao}`);
+  }
+  if (entry.referencia_estudo) {
+    parts.push('', `Fonte: ${entry.referencia_estudo}`);
+  }
+  parts.push('', APP_PUBLIC_NAME);
+
+  return `https://wa.me/?text=${encodeURIComponent(parts.join('\n'))}`;
 }

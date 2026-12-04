@@ -1151,6 +1151,10 @@
     padding-block: calc(var(--spacing) * 8);
   }
 
+  .pt-0\.5 {
+    padding-top: calc(var(--spacing) * .5);
+  }
+
   .pt-1 {
     padding-top: var(--spacing);
   }

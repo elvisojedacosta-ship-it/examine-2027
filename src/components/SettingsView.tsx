@@ -5,7 +5,9 @@ import {
   Calendar,
   Check,
   Download,
+  Loader2,
   Lock,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -26,6 +28,13 @@ import {
   type NotificationPermissionState,
 } from '../utils/notifications';
 import { isValidDate2027 } from '../utils/sanitize';
+import {
+  checkForAppUpdates,
+  getInstalledAppInfo,
+  type InstalledAppInfo,
+  type UpdateCheckResult,
+} from '../utils/appUpdate';
+import { DIRECT_APK_DOWNLOAD_URL } from '../utils/shareUrl';
 import { PWAInstallButton } from './PWAInstallButton';
 import { ShareInstallSection } from './ShareInstallSection';
 
@@ -57,11 +66,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   );
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [appInfo, setAppInfo] = useState<InstalledAppInfo | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     getNotificationPermissionAsync()
       .then(setNotifPerm)
+      .catch(() => {});
+    getInstalledAppInfo()
+      .then(setAppInfo)
       .catch(() => {});
   }, []);
 
@@ -124,6 +139,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     showTempMessage('Todos os dados pessoais locais foram apagados.');
   };
 
+  const handleCheckAppUpdates = async () => {
+    setCheckingUpdate(true);
+    try {
+      const result = await checkForAppUpdates();
+      setAppInfo(result.installed);
+      setUpdateResult(result);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 pb-28 md:pb-12 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -156,6 +182,106 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>{feedbackMsg}</span>
         </div>
       )}
+
+      {/* Atualizações do Aplicativo (sem desinstalar) */}
+      <section
+        className="rounded-2xl border p-5 sm:p-6 space-y-4"
+        style={{
+          backgroundColor: 'var(--bg-surface-elevated)',
+          borderColor: 'var(--border-hairline)',
+        }}
+      >
+        <div className="space-y-1.5">
+          <h2 className="text-base font-semibold flex items-center gap-2" style={{ color: 'var(--ink-primary)' }}>
+            <RefreshCw className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+            <span>Atualizações do Aplicativo</span>
+          </h2>
+          <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+            {appInfo?.isNative
+              ? 'Busque novas versões e atualize por cima desta instalação sem precisar desinstalar. Suas anotações, favoritos e progresso continuam salvos.'
+              : 'Verifique se há uma nova versão do app imediatamente ou baixe o pacote Android atualizado sem perder seus dados.'}
+          </p>
+          <div
+            className="flex flex-wrap items-center gap-2 text-xs pt-0.5 tabular-nums"
+            style={{ color: 'var(--ink-muted)' }}
+          >
+            <span>Versão instalada: {appInfo?.versionName ?? '1.0'}</span>
+            {appInfo?.buildNumber && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Compilação #{appInfo.buildNumber}</span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            <span>{appInfo?.isNative ? 'Android (.APK)' : 'Web / PWA'}</span>
+            {updateResult?.remoteRelease?.remoteBuild && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Último APK: #{updateResult.remoteRelease.remoteBuild}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {updateResult && (
+          <div
+            role="status"
+            className="rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium leading-relaxed"
+            style={{
+              backgroundColor:
+                updateResult.hasNewerApk || updateResult.pwaUpdateFound
+                  ? 'var(--success-bg)'
+                  : 'var(--bg-surface)',
+              borderColor: 'var(--border-hairline)',
+              color:
+                updateResult.hasNewerApk || updateResult.pwaUpdateFound
+                  ? 'var(--success-ink)'
+                  : 'var(--ink-primary)',
+            }}
+          >
+            {updateResult.statusMessage}
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleCheckAppUpdates}
+            disabled={checkingUpdate}
+            className="min-h-[46px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-[0.99] whitespace-nowrap disabled:opacity-60"
+            style={{
+              backgroundColor: updateResult?.hasNewerApk ? 'var(--bg-surface)' : 'var(--accent)',
+              color: updateResult?.hasNewerApk ? 'var(--ink-primary)' : 'var(--accent-fg)',
+              border: updateResult?.hasNewerApk ? '1px solid var(--border-hairline)' : 'none',
+            }}
+          >
+            {checkingUpdate ? (
+              <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4 shrink-0" />
+            )}
+            <span>{checkingUpdate ? 'Verificando…' : 'Verificar Atualizações'}</span>
+          </button>
+
+          <a
+            href={updateResult?.remoteRelease?.apkDownloadUrl || DIRECT_APK_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            download="examine-2027.apk"
+            className="min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            style={{
+              backgroundColor: updateResult?.hasNewerApk ? 'var(--accent)' : 'var(--bg-surface)',
+              color: updateResult?.hasNewerApk ? 'var(--accent-fg)' : 'var(--ink-primary)',
+              border: updateResult?.hasNewerApk ? 'none' : '1px solid var(--border-hairline)',
+            }}
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>
+              {updateResult?.hasNewerApk ? 'Baixar e Atualizar (.APK)' : 'Baixar APK Mais Recente'}
+            </span>
+          </a>
+        </div>
+      </section>
 
       {/* 1. Modo Despertar & Simulador de Desbloqueio */}
       <section

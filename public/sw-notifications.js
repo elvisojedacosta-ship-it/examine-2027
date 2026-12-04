@@ -58,6 +58,11 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('message', (event) => {
   if (!event.data || !event.data.type) return;
 
+  if (event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+
   if (event.data.type === 'SHOW_DAILY_NOTIFICATION') {
     const { title, body, date, wakeMode } = event.data;
     event.waitUntil(

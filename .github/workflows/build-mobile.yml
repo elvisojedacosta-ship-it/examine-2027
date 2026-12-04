@@ -35,26 +35,42 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
       - name: Build web bundle & sync Capacitor Android
+        env:
+          VITE_APP_BUILD: ${{ github.run_number }}
         run: |
           npm run build
           npx cap sync android
+      - name: Ensure persistent Android debug signing key
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p android/app
+          if ! gh release download examine-2027-latest -p "debug.keystore" -O android/app/debug.keystore 2>/dev/null; then
+            keytool -genkey -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
       - name: Build Android APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName="1.0.${{ github.run_number }}"
       - name: Prepare direct APK file
         run: cp android/app/build/outputs/apk/debug/app-debug.apk examine-2027.apk
       - name: Publish direct APK download on GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NOTES="Build #${{ github.run_number }} — Download direto do aplicativo Android (.apk) e pacote iOS."
           if gh release view examine-2027-latest >/dev/null 2>&1; then
-            gh release upload examine-2027-latest examine-2027.apk --clobber
+            gh release edit examine-2027-latest --notes "$NOTES" || true
+            if gh release view examine-2027-latest --json assets -q '.assets[].name' | grep -qx 'debug.keystore'; then
+              gh release upload examine-2027-latest examine-2027.apk --clobber
+            else
+              gh release upload examine-2027-latest examine-2027.apk android/app/debug.keystore --clobber
+            fi
           else
-            gh release create examine-2027-latest examine-2027.apk \
+            gh release create examine-2027-latest examine-2027.apk android/app/debug.keystore \
               --title "Examine as Escrituras — 2027" \
-              --notes "Download direto do aplicativo Android (.apk) e pacote iOS." \
+              --notes "$NOTES" \
               --latest
           fi
       - name: Upload APK artifact

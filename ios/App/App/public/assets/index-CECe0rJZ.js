@@ -12155,7 +12155,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-YXe7Y6da.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B0OlM_AC.js").then((m) => new m.AppWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -12171,7 +12171,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-DlSc7Np2.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-GN4jjnq2.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12733,6 +12733,30 @@ var QrCode = createLucideIcon("qr-code", [
 	["path", {
 		d: "M12 21v-1",
 		key: "1880an"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var RefreshCw = createLucideIcon("refresh-cw", [
+	["path", {
+		d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+		key: "v9h5vc"
+	}],
+	["path", {
+		d: "M21 3v5h-5",
+		key: "1q7to0"
+	}],
+	["path", {
+		d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+		key: "3uifl3"
+	}],
+	["path", {
+		d: "M8 16H3v5",
+		key: "1cv678"
 	}]
 ]);
 /**
@@ -24580,6 +24604,120 @@ function validateBackupPayload(input) {
 		notes
 	};
 }
+// src/utils/appUpdate.ts
+var GITHUB_RELEASE_API$1 = "https://api.github.com/repos/elvisojedacosta-ship-it/examine-2027/releases/latest";
+function parseEnvBuildNumber() {
+	return null;
+}
+async function getInstalledAppInfo() {
+	const isNative = Capacitor.isNativePlatform();
+	const platform = Capacitor.getPlatform();
+	const envBuild = parseEnvBuildNumber();
+	if (isNative) try {
+		const info = await App$1.getInfo();
+		const nativeBuild = Number(info.build);
+		const buildNumber = Number.isFinite(nativeBuild) && nativeBuild > 0 ? nativeBuild : envBuild;
+		return {
+			isNative: true,
+			platform,
+			versionName: info.version || (buildNumber ? `1.0.${buildNumber}` : "1.0"),
+			buildNumber
+		};
+	} catch {
+		return {
+			isNative: true,
+			platform,
+			versionName: envBuild ? `1.0.${envBuild}` : "1.0",
+			buildNumber: envBuild
+		};
+	}
+	return {
+		isNative: false,
+		platform: "web",
+		versionName: envBuild ? `1.0.${envBuild}` : "Web / PWA",
+		buildNumber: envBuild
+	};
+}
+async function checkPwaServiceWorkerUpdate() {
+	if (typeof window === "undefined" || !("serviceWorker" in navigator)) return false;
+	try {
+		const reg = await navigator.serviceWorker.getRegistration();
+		if (!reg) return false;
+		if (reg.waiting) {
+			reg.waiting.postMessage({ type: "SKIP_WAITING" });
+			window.setTimeout(() => window.location.reload(), 300);
+			return true;
+		}
+		await reg.update();
+		const candidate = reg.installing || reg.waiting;
+		if (!candidate) return false;
+		const waitingBeforeWait = reg.waiting;
+		if (waitingBeforeWait) {
+			waitingBeforeWait.postMessage({ type: "SKIP_WAITING" });
+			window.setTimeout(() => window.location.reload(), 300);
+			return true;
+		}
+		const becameReady = await new Promise((resolve) => {
+			const timeout = window.setTimeout(() => resolve(true), 2200);
+			candidate.addEventListener("statechange", () => {
+				if (candidate.state === "installed" || candidate.state === "activated") {
+					window.clearTimeout(timeout);
+					resolve(true);
+				}
+			});
+		});
+		const waitingAfter = reg.waiting;
+		if (becameReady && waitingAfter) {
+			waitingAfter.postMessage({ type: "SKIP_WAITING" });
+			window.setTimeout(() => window.location.reload(), 300);
+		}
+		return becameReady;
+	} catch {
+		return false;
+	}
+}
+async function fetchLatestApkRelease() {
+	try {
+		const res = await fetch(GITHUB_RELEASE_API$1, {
+			cache: "no-store",
+			headers: { Accept: "application/vnd.github+json" }
+		});
+		if (!res.ok) return null;
+		const data = await res.json();
+		const buildMatch = typeof data.body === "string" ? data.body.match(/Build #(\d+)/i) : null;
+		const remoteBuild = buildMatch ? Number(buildMatch[1]) : null;
+		const apkAsset = data.assets?.find((a) => a.name?.endsWith(".apk") && a.browser_download_url);
+		return {
+			remoteBuild: Number.isFinite(remoteBuild) ? remoteBuild : null,
+			apkDownloadUrl: apkAsset?.browser_download_url || "https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk",
+			updatedAt: apkAsset?.updated_at || data.published_at || null
+		};
+	} catch {
+		return null;
+	}
+}
+async function checkForAppUpdates() {
+	const installed = await getInstalledAppInfo();
+	const [pwaUpdateFound, remoteRelease] = await Promise.all([installed.isNative ? Promise.resolve(false) : checkPwaServiceWorkerUpdate(), fetchLatestApkRelease()]);
+	const remoteBuild = remoteRelease?.remoteBuild ?? null;
+	const hasNewerApk = Boolean(installed.isNative && remoteBuild !== null && (installed.buildNumber === null || remoteBuild > installed.buildNumber));
+	let statusMessage = "Seu aplicativo já está atualizado.";
+	if (!installed.isNative) {
+		if (pwaUpdateFound) statusMessage = "Nova versão encontrada! Aplicando atualização automaticamente…";
+		else if (remoteRelease?.remoteBuild) statusMessage = `Versão Web/PWA atualizada. Último APK Android disponível: Compilação #${remoteRelease.remoteBuild}.`;
+		else statusMessage = "Você já está usando a versão Web/PWA mais recente.";
+	} else if (!remoteRelease) statusMessage = "Não foi possível verificar agora (verifique sua conexão com a internet).";
+	else if (hasNewerApk && remoteBuild !== null) statusMessage = `Nova atualização disponível (Compilação #${remoteBuild}). Toque em "Baixar e Atualizar (.APK)" para instalar por cima sem perder seus dados.`;
+	else if (installed.buildNumber !== null && remoteBuild !== null) statusMessage = `Seu aplicativo já está na versão mais recente (Compilação #${installed.buildNumber}).`;
+	else statusMessage = "Versão mais recente encontrada no servidor. Você pode baixar o pacote de atualização abaixo.";
+	return {
+		installed,
+		pwaUpdateFound,
+		remoteRelease,
+		hasNewerApk,
+		statusMessage
+	};
+}
 // node_modules/qrcode/lib/can-promise.js
 var require_can_promise = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = function() {
@@ -27385,9 +27523,13 @@ var SettingsView = ({ settings, deviceDateIso, activeTodayDate, onUpdateSettings
 	const [notifPerm, setNotifPerm] = (0, import_react.useState)(() => getNotificationPermission());
 	const [feedbackMsg, setFeedbackMsg] = (0, import_react.useState)(null);
 	const [confirmWipe, setConfirmWipe] = (0, import_react.useState)(false);
+	const [appInfo, setAppInfo] = (0, import_react.useState)(null);
+	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
+	const [updateResult, setUpdateResult] = (0, import_react.useState)(null);
 	const fileInputRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		getNotificationPermissionAsync().then(setNotifPerm).catch(() => {});
+		getInstalledAppInfo().then(setAppInfo).catch(() => {});
 	}, []);
 	const showTempMessage = (msg) => {
 		setFeedbackMsg(msg);
@@ -27431,6 +27573,16 @@ var SettingsView = ({ settings, deviceDateIso, activeTodayDate, onUpdateSettings
 		setConfirmWipe(false);
 		showTempMessage("Todos os dados pessoais locais foram apagados.");
 	};
+	const handleCheckAppUpdates = async () => {
+		setCheckingUpdate(true);
+		try {
+			const result = await checkForAppUpdates();
+			setAppInfo(result.installed);
+			setUpdateResult(result);
+		} finally {
+			setCheckingUpdate(false);
+		}
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 pb-28 md:pb-12 space-y-6",
 		children: [
@@ -27455,6 +27607,90 @@ var SettingsView = ({ settings, deviceDateIso, activeTodayDate, onUpdateSettings
 					color: "var(--accent)"
 				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: feedbackMsg })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "rounded-2xl border p-5 sm:p-6 space-y-4",
+				style: {
+					backgroundColor: "var(--bg-surface-elevated)",
+					borderColor: "var(--border-hairline)"
+				},
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-1.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								className: "text-base font-semibold flex items-center gap-2",
+								style: { color: "var(--ink-primary)" },
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
+									className: "w-4 h-4",
+									style: { color: "var(--accent)" }
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Atualizações do Aplicativo" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs sm:text-sm leading-relaxed",
+								style: { color: "var(--ink-secondary)" },
+								children: appInfo?.isNative ? "Busque novas versões e atualize por cima desta instalação sem precisar desinstalar. Suas anotações, favoritos e progresso continuam salvos." : "Verifique se há uma nova versão do app imediatamente ou baixe o pacote Android atualizado sem perder seus dados."
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2 text-xs pt-0.5 tabular-nums",
+								style: { color: "var(--ink-muted)" },
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Versão instalada: ", appInfo?.versionName ?? "1.0"] }),
+									appInfo?.buildNumber && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Compilação #", appInfo.buildNumber] })] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: appInfo?.isNative ? "Android (.APK)" : "Web / PWA" }),
+									updateResult?.remoteRelease?.remoteBuild && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Último APK: #", updateResult.remoteRelease.remoteBuild] })] })
+								]
+							})
+						]
+					}),
+					updateResult && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						role: "status",
+						className: "rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium leading-relaxed",
+						style: {
+							backgroundColor: updateResult.hasNewerApk || updateResult.pwaUpdateFound ? "var(--success-bg)" : "var(--bg-surface)",
+							borderColor: "var(--border-hairline)",
+							color: updateResult.hasNewerApk || updateResult.pwaUpdateFound ? "var(--success-ink)" : "var(--ink-primary)"
+						},
+						children: updateResult.statusMessage
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: handleCheckAppUpdates,
+							disabled: checkingUpdate,
+							className: "min-h-[46px] px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-[0.99] whitespace-nowrap disabled:opacity-60",
+							style: {
+								backgroundColor: updateResult?.hasNewerApk ? "var(--bg-surface)" : "var(--accent)",
+								color: updateResult?.hasNewerApk ? "var(--ink-primary)" : "var(--accent-fg)",
+								border: updateResult?.hasNewerApk ? "1px solid var(--border-hairline)" : "none"
+							},
+							children: [checkingUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 shrink-0 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "Verificando…" : "Verificar Atualizações" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+							href: updateResult?.remoteRelease?.apkDownloadUrl || "https://github.com/elvisojedacosta-ship-it/examine-2027/releases/latest/download/examine-2027.apk",
+							target: "_blank",
+							rel: "noopener noreferrer",
+							download: "examine-2027.apk",
+							className: "min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap",
+							style: {
+								backgroundColor: updateResult?.hasNewerApk ? "var(--accent)" : "var(--bg-surface)",
+								color: updateResult?.hasNewerApk ? "var(--accent-fg)" : "var(--ink-primary)",
+								border: updateResult?.hasNewerApk ? "none" : "1px solid var(--border-hairline)"
+							},
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: updateResult?.hasNewerApk ? "Baixar e Atualizar (.APK)" : "Baixar APK Mais Recente" })]
+						})]
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "rounded-2xl border p-5 sm:p-6 space-y-4",
